@@ -94,6 +94,6 @@ The Build workflow runs all of them on every push.
 
 `site/` is the website; its demo runs the app's own `wave.js` and `audio.js`. To look at it:
 
-    node site/build.mjs build/site && npx serve build/site
+    node site/build.mjs build/site && npx wrangler dev
 
 `node scripts/icons.mjs` and `SHOTS=1 node test/store.mjs` redraw the icons and the pictures in `fastlane/`.

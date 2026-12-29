@@ -1,0 +1,12 @@
+{
+  // dingus.doyled-it.com on Cloudflare Workers static assets. Assets only: there is no Worker script.
+  // Cloudflare builds this repository on every push to main: npm run site, then npx wrangler deploy.
+  // That connection is made once in the Cloudflare dashboard (docs/releasing.md). The domain is set up from here.
+  //   Try it:  npm run site && npx wrangler dev
+  "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
+  "name": "dingus",
+  "compatibility_date": "2026-12-29",
+  "workers_dev": false,
+  "routes": [{ "pattern": "dingus.doyled-it.com", "custom_domain": true }],
+  "assets": { "directory": "./build/site", "not_found_handling": "404-page" }
+}

@@ -6,8 +6,8 @@
    for anything about YouTube, which keeps it out of the store notes.
 2. In GitHub, open **Actions, Release, Run workflow**.
 
-That tests everything, picks the version, tags it, publishes the GitHub release, updates the F-Droid repository, and sends the store
-edition to Google Play and the App Store. A store that is not set up is skipped. If a store fails, fix the cause and choose
+That tests everything, picks the version, tags it, publishes the GitHub release with the F-Droid repository, updates the website, and
+sends the store edition to Google Play and the App Store. A store that is not set up is skipped. If a store fails, fix the cause and choose
 **Re-run failed jobs**.
 
 ## Settings in GitHub
@@ -26,19 +26,23 @@ Settings, Secrets and variables, Actions.
 |---|---|---|
 | `PLAY_TRACK` | `internal` | `alpha` for closed testing, `production` once Google allows it |
 | `APP_STORE_SUBMIT` | off: uploads to TestFlight and fills in the listing | `true` to also send each release to App Review and publish it when approved |
-| `PLAY_URL`, `APP_STORE_URL` | not set | The address of each store page once it is public. The website then links to it |
 
 ## The website, once
 
-`dingus.doyled-it.com` is `site/`, published to GitHub Pages by the Website workflow. The F-Droid repository lives there too, at
-`/fdroid/repo`. Phones remember that address and the `fdroid` key, so neither may ever change.
+`dingus.doyled-it.com` is `site/`, served by Cloudflare Workers static assets (`wrangler.jsonc`). Cloudflare builds it on every push to
+`main`; GitHub holds no Cloudflare token. In the Cloudflare dashboard:
 
-1. Settings, Pages, Source: **GitHub Actions**.
-2. On the same page, Custom domain: `dingus.doyled-it.com`.
-3. In Cloudflare, DNS for `doyled-it.com`, add a `CNAME` record: name `dingus`, target `doyled-it.github.io`, **DNS only** (grey cloud).
-4. Actions, Website, Run workflow. When GitHub allows it, turn on **Enforce HTTPS** under Pages.
+1. Workers & Pages, Create application, GitHub, `doyled-it/dingus`.
+2. Name `dingus`, build command `npm run site`, deploy command `npx wrangler deploy`. Save and deploy.
 
-Before the first release the page says that nothing is out yet. After that it always offers the newest one.
+The first deploy also makes the DNS record and the certificate, from `routes` in `wrangler.jsonc`. It fails if `dingus` already has a
+DNS record, so remove that first.
+
+The F-Droid repository is part of the site, at `/fdroid/repo`. The Release workflow signs it, keeps it with the GitHub release as
+`fdroid-repo.tar.gz`, and writes the version and checksum to `site/release.json` on `main`. That push makes Cloudflare rebuild, fetch
+the file and check it. Phones remember the address and the `fdroid` key, so neither may ever change.
+
+When a store page is public, put its address in `site/stores.json` and the website links to it.
 
 Losing the keystore means that nobody can update the full edition without removing it first. Keep a copy outside GitHub.
 
@@ -51,7 +55,7 @@ Losing the keystore means that nobody can update the full edition without removi
 4. In Play Console, Users and permissions, invite the service account's address. For Dingus, allow releases to testing tracks and to
    production, and managing the store presence. Save the JSON as `PLAY_SERVICE_ACCOUNT_JSON`.
 5. Fill in **App content**:
-   - Privacy policy: `https://dingus.doyled-it.com/store-privacy.html`
+   - Privacy policy: `https://dingus.doyled-it.com/store-privacy`
    - Ads: none. App access: everything is available without an account.
    - Data safety: no data collected, none shared.
    - Content rating: answer the questions (nothing applies). Target audience: 13 and up.

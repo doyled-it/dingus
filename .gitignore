@@ -3,3 +3,4 @@ build/
 dist/
 android/signing/
 xcuserdata/
+.wrangler/
