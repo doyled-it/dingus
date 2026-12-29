@@ -62,7 +62,7 @@ body>header a,footer a{padding:10px 0} .name{font:400 28px/1 var(--big);text-dec
 .steps h2{font-size:clamp(30px,2.7vw,38px)} .steps p{margin:12px 0 26px;max-width:30em}
 .phone{max-width:340px;aspect-ratio:9/12.9;overflow:hidden;border-radius:44px;border:9px solid var(--plate);background:var(--ground);box-shadow:inset 0 2px 0 #fff5,0 6px 0 #1d0212,0 26px 34px -12px rgb(122 16 76/.5)}
 .phone img{display:block;width:100%;height:auto}
-.steps>div:first-child img{margin-top:-9%} /* so the last button is not cut in half */
+.steps>div:first-child img{margin-top:-5%} /* so the last button is not cut in half */
 
 .quiet{margin-top:112px;background:var(--plate);color:var(--on-plate)} .quiet>div{padding:84px var(--side);max-width:1360px;margin:auto;display:grid;gap:30px}
 .quiet h2{color:var(--ground);font-size:clamp(38px,5.6vw,76px);line-height:1} .quiet a{color:var(--ground)} .quiet :focus-visible{outline-color:var(--ground)}
