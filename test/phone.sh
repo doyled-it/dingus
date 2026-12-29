@@ -26,6 +26,10 @@ tap() { # the middle of the first thing with these words on it
   adb shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2))
 }
 adb shell settings put secure immersive_mode_confirmations confirmed
+for _ in $(seq 30); do # a phone that has just started is busy with itself for a while, and then drops key presses
+  [ "$(adb shell cat /proc/loadavg | cut -d. -f1)" -lt 4 ] && break; sleep 4
+done
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null || true; adb shell input keyevent KEYCODE_HOME; sleep 3
 for _ in $(seq 40); do adb push /tmp/t/song.m4a /sdcard/Download/song.m4a 2>/dev/null && break; sleep 3; done # a fresh phone needs a moment before it has storage
 sleep 5
 adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null
@@ -43,10 +47,13 @@ for id in app.dingus com.doyledit.dingus; do
   tap 'Save ringtone'; see 'Who gets'; adb exec-out screencap -p > $OUT/$id-who.png
   adb shell ls -l /sdcard/Ringtones/Dingus | tee $OUT/$id-saved.txt; grep -qE ' [1-9][0-9]{4,} .*song' $OUT/$id-saved.txt
   # back leaves this screen, then the editor, then the app, which must still be running
-  adb shell input keyevent KEYCODE_BACK; see 'Save ringtone'
-  adb shell input keyevent KEYCODE_BACK; see 'Get a ding'
-  adb shell input keyevent KEYCODE_BACK; sleep 2
-  if adb shell dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity' | grep -q $id; then echo 'Back did not leave the app'; exit 1; fi
+  sleep 1; adb shell input keyevent KEYCODE_BACK; see 'Save ringtone'
+  sleep 1; adb shell input keyevent KEYCODE_BACK; see 'Get a ding'
+  adb shell input keyevent KEYCODE_BACK
+  for t in $(seq 10); do
+    sleep 2; adb shell dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity' | grep -q $id || break
+    if [ $t = 10 ]; then echo 'Back did not leave the app'; exit 1; fi
+  done
   adb shell pidof $id >/dev/null || { echo 'Back closed the app instead of setting it aside'; exit 1; }
   if adb logcat -d | grep -A5 'FATAL EXCEPTION' | grep -q "Process: $id"; then echo 'It crashed'; exit 1; fi
   echo "$id works"
