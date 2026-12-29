@@ -56,7 +56,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [30, 36] # the oldest with a current enough browser part, and the one Google Play asks for
+        api: [34, 36] # emulators older than this have a browser part from before 2022, which real phones have updated since
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
