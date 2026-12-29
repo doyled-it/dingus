@@ -1,0 +1,13 @@
+Categories:
+  - Multimedia
+License: AGPL-3.0-only
+AuthorName: doyled-it
+WebSite: https://doyled-it.github.io/dingus/
+SourceCode: https://github.com/doyled-it/dingus
+IssueTracker: https://github.com/doyled-it/dingus/issues
+
+AutoName: Dingus
+
+AntiFeatures:
+  NonFreeNet:
+    en-US: Links are fetched from YouTube. Opening a file on the phone needs no network.

@@ -1,0 +1,52 @@
+name: Website and F-Droid repository
+
+# Publishes site/ and an F-Droid repository holding the three newest releases to GitHub Pages.
+on:
+  workflow_dispatch:
+  workflow_call:
+    secrets:
+      ANDROID_KEYSTORE_B64: { required: true }
+      ANDROID_KEYSTORE_PASSWORD: { required: true }
+
+permissions: {}
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  site:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions: { contents: read, pages: write, id-token: write }
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { ref: main, persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version-file: .nvmrc }
+      - id: pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - run: sudo apt-get update -q && sudo apt-get install -qy apksigner && pipx install fdroidserver==2.4.6
+      - run: npm ci --ignore-scripts
+      - name: Get the newest releases
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir -p build/apks
+          for t in $(gh release list --exclude-drafts --exclude-pre-releases --limit 3 --json tagName --jq '.[].tagName'); do gh release download "$t" --pattern 'Dingus-*.apk' --dir build/apks; done
+          ls -la build/apks
+      - name: Build
+        env:
+          B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KEY_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          export KEYSTORE=$RUNNER_TEMP/release.jks; trap 'rm -f "$KEYSTORE"' EXIT
+          base64 -d <<< "$B64" > "$KEYSTORE"
+          scripts/site.sh build/apks "$URL"
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with: { path: build/site }
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

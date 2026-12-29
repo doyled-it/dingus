@@ -1,0 +1,216 @@
+name: Release
+
+# One tap: test, pick the version, tag it, build it, write the notes, publish it, and send it to every store that is set up.
+# Actions, Release, Run workflow. docs/releasing.md lists the secrets. A store without its secrets is skipped.
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: Kind of release (auto decides from the commits)
+        type: choice
+        options: [auto, patch, minor, major]
+        default: auto
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  ANDROID_TOOLS: aapt apksigner zipalign dalvik-exchange libandroid-23-java
+  APP_CERTIFICATE: 43c54270102d97e70227258b95bb2f62d61e5cdeac5730d7452bf05708ee3d02 # every release must carry it, or phones refuse the update
+
+jobs:
+  ready:
+    name: what is set up
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: { pages: read }
+    outputs:
+      play: ${{ steps.look.outputs.play }}
+      apple: ${{ steps.look.outputs.apple }}
+      pages: ${{ steps.look.outputs.pages }}
+    steps:
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ github.ref }}
+          KEYS: ${{ secrets.ANDROID_KEYSTORE_B64 != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' }}
+          PLAY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
+          APPLE: ${{ secrets.ASC_KEY_ID != '' && secrets.ASC_ISSUER_ID != '' && secrets.ASC_KEY_P8 != '' }}
+        run: |
+          [ "$REF" = refs/heads/main ] || { echo '::error::Run releases from main.'; exit 1; }
+          [ "$KEYS" = true ] || { echo '::error title=Signing key missing::Add the secrets ANDROID_KEYSTORE_B64 and ANDROID_KEYSTORE_PASSWORD. Without them the update could not install over the current app.'; exit 1; }
+          PAGES=false; gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>/dev/null | grep -qx workflow && PAGES=true
+          printf 'play=%s\napple=%s\npages=%s\n' "$PLAY" "$APPLE" "$PAGES" >> "$GITHUB_OUTPUT"
+          [ "$PLAY" = true ] || echo '::notice title=Google Play skipped::PLAY_SERVICE_ACCOUNT_JSON is not set.'
+          [ "$APPLE" = true ] || echo '::notice title=App Store skipped::ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8 are not all set.'
+          [ "$PAGES" = true ] || echo '::notice title=Website and F-Droid repository skipped::Settings, Pages, Source is not GitHub Actions.'
+
+  check:
+    needs: ready
+    permissions: { contents: read }
+    uses: ./.github/workflows/build.yml
+
+  version:
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: { contents: write }
+    outputs:
+      version: ${{ steps.pick.outputs.version }}
+      code: ${{ steps.pick.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version-file: .nvmrc }
+      - id: pick
+        env: { KIND: "${{ inputs.kind }}" }
+        run: node scripts/release.mjs "$KIND"
+      - name: Commit and tag
+        env: { VERSION: "${{ steps.pick.outputs.version }}" }
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m "chore(release): $VERSION"
+          git tag -a "v$VERSION" -F build/notes.md --cleanup=verbatim
+          git push --atomic origin HEAD:main "v$VERSION"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: notes, path: build/notes.md }
+
+  android:
+    needs: version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions: { contents: read }
+    env: { VERSION: "${{ needs.version.outputs.version }}" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { ref: "v${{ needs.version.outputs.version }}", persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version-file: .nvmrc }
+      - run: sudo apt-get update -q && sudo apt-get install -qy $ANDROID_TOOLS
+      - run: npm ci
+      - run: scripts/bundletool.sh
+      - name: Build and sign
+        env:
+          B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KEY_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          BUNDLE_ALIAS: upload
+          BUNDLETOOL: build/bundletool.jar
+        run: |
+          export KEYSTORE=$RUNNER_TEMP/release.jks; trap 'rm -f "$KEYSTORE"' EXIT
+          base64 -d <<< "$B64" > "$KEYSTORE"
+          android/build.sh
+          android/build.sh store
+          apksigner verify --print-certs build/Dingus.apk | grep -q "SHA-256 digest: $APP_CERTIFICATE" || { echo '::error::This is not the usual signing key.'; exit 1; }
+          scripts/check-store.sh build/Dingus-store.aab
+          mkdir out && mv build/Dingus.apk "out/Dingus-$VERSION.apk"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: release-android, path: out }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: google-play-bundle, path: build/Dingus-store.aab }
+
+  iphone:
+    needs: version
+    runs-on: macos-26
+    timeout-minutes: 30
+    permissions: { contents: read }
+    env: { VERSION: "${{ needs.version.outputs.version }}" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { ref: "v${{ needs.version.outputs.version }}", persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version-file: .nvmrc }
+      - run: npm ci
+      - run: ios/build.sh full && mkdir out && mv build/Dingus-unsigned.ipa "out/Dingus-$VERSION-unsigned.ipa"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: release-iphone, path: out }
+
+  publish:
+    name: GitHub release
+    needs: [version, android, iphone]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions: { contents: write }
+    env: { VERSION: "${{ needs.version.outputs.version }}" }
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { pattern: release-*, path: out, merge-multiple: true }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: notes }
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          (cd out && sha256sum Dingus-* | tee SHA256SUMS.txt)
+          gh release create "v$VERSION" out/* --repo "$GITHUB_REPOSITORY" --verify-tag --latest --title "Dingus $VERSION" --notes-file notes.md
+
+  fdroid:
+    name: F-Droid repository and website
+    needs: [ready, publish]
+    if: needs.ready.outputs.pages == 'true'
+    permissions: { contents: read, pages: write, id-token: write }
+    uses: ./.github/workflows/site.yml
+    secrets:
+      ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+
+  play:
+    name: Google Play
+    needs: [ready, version, publish]
+    if: needs.ready.outputs.play == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { ref: "v${{ needs.version.outputs.version }}", persist-credentials: false }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: google-play-bundle, path: build }
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
+        with: { ruby-version: '3.4', bundler-cache: true }
+      - name: Send it
+        env:
+          JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          PLAY_TRACK: ${{ vars.PLAY_TRACK }}
+          FASTLANE_SKIP_UPDATE_CHECK: '1'
+        run: |
+          export PLAY_KEY=$RUNNER_TEMP/play.json AAB=$PWD/build/Dingus-store.aab; trap 'rm -f "$PLAY_KEY"' EXIT
+          printf '%s' "$JSON" > "$PLAY_KEY"
+          bundle exec fastlane android store
+
+  appstore:
+    name: App Store
+    needs: [ready, version, publish]
+    if: needs.ready.outputs.apple == 'true'
+    runs-on: macos-26
+    timeout-minutes: 90 # Apple takes a while to look at each upload
+    permissions: { contents: read }
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      BUILD_NUMBER: ${{ needs.version.outputs.code }}.${{ github.run_attempt }} # Apple wants a new number for every try
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { ref: "v${{ needs.version.outputs.version }}", persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version-file: .nvmrc }
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
+        with: { ruby-version: '3.4', bundler-cache: true }
+      - run: npm ci
+      - run: ios/build.sh store archive
+      - run: scripts/check-store.sh build/Dingus.xcarchive/Products/Applications/Dingus.app
+      - name: Sign it with Apple and send it
+        env:
+          P8: ${{ secrets.ASC_KEY_P8 }}
+          APP_STORE_SUBMIT: ${{ vars.APP_STORE_SUBMIT }}
+          FASTLANE_SKIP_UPDATE_CHECK: '1'
+        run: |
+          export ASC_KEY=$RUNNER_TEMP/AuthKey.p8; trap 'rm -f "$ASC_KEY"' EXIT
+          printf '%s\n' "$P8" > "$ASC_KEY"
+          xcodebuild -exportArchive -archivePath build/Dingus.xcarchive -exportOptionsPlist ios/export.plist -exportPath build/export \
+            -allowProvisioningUpdates -authenticationKeyPath "$ASC_KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          bundle exec fastlane ios store

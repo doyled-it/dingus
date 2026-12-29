@@ -1,0 +1,14 @@
+Paste a YouTube link or open a file, find the good bit on the waveform, and save it as a ringtone or a notification sound.
+
+* Drag the start and end, or type exact times
+* Mark the spots you like and come back to them
+* Fades, volume and undo
+* Set it for the whole phone or for one contact, right in the app
+* Sounds are saved in Ringtones/Dingus and Notifications/Dingus
+* Copy them to any folder or cloud drive
+* Works upright and sideways
+
+There are no ads, no account and no tracking. The app talks to YouTube only while it fetches a link you gave it, and to nobody else.
+YouTube's own scripts run in a separate web view that cannot reach your files, contacts or settings.
+
+Downloading from YouTube is against its terms of service. Please use sounds that you have the right to use.

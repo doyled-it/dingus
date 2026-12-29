@@ -1,0 +1,97 @@
+name: Build
+
+# Tests, and builds of both editions for both phones, signed with throwaway keys. The Release workflow runs this first.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.workflow == 'Build' }}
+
+env:
+  # The tools android/build.sh needs. Debian has the same packages.
+  ANDROID_TOOLS: aapt apksigner zipalign dalvik-exchange libandroid-23-java
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: sudo apt-get update -q && sudo apt-get install -qy ffmpeg
+      - run: npm ci
+      - run: test/make-audio.sh
+      - run: npm test
+
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: sudo apt-get update -q && sudo apt-get install -qy $ANDROID_TOOLS
+      - run: npm ci
+      - run: scripts/bundletool.sh
+      - run: android/build.sh && BUNDLETOOL=build/bundletool.jar android/build.sh store
+      - run: scripts/check-store.sh build/Dingus-store.apk build/Dingus-store.aab
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: android-test-builds, path: build/*.apk, retention-days: 7 }
+
+  android-phone:
+    needs: android
+    name: android ${{ matrix.api }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [30, 36] # the oldest with a current enough browser part, and the one Google Play asks for
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: android-test-builds, path: build }
+      - run: sudo apt-get update -q && sudo apt-get install -qy ffmpeg && test/make-audio.sh
+      - name: Let the emulator use the processor directly
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: test/phone.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: "android-${{ matrix.api }}-pictures", path: build/phone, retention-days: 7 }
+
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci
+      - run: ios/build.sh full
+      - run: ios/build.sh store
+      - run: scripts/check-store.sh build/ios-store/Release-iphoneos/Dingus.app
+      - run: test/simulator.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: iphone-pictures, path: build/simulator, retention-days: 7 }

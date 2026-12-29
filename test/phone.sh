@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Runs both editions on an Android phone or emulator: opens them, cuts and saves a sound from a file, and goes back.
+set -euo pipefail
+cd "$(dirname "$0")/.."; OUT=build/phone; mkdir -p $OUT
+trap 'adb exec-out screencap -p > $OUT/last.png || true; adb logcat -d -t 400 "*:W" > $OUT/log.txt || true' EXIT
+see() { # waits for words on the screen; leaves the screen's layout in $OUT/screen.xml
+  for _ in $(seq 40); do
+    adb shell uiautomator dump /sdcard/screen.xml >/dev/null 2>&1 && adb exec-out cat /sdcard/screen.xml > $OUT/screen.xml || true
+    if grep -q "$1" $OUT/screen.xml; then return; fi
+    if grep -q "isn.t responding" $OUT/screen.xml; then tap 'Wait'; fi # a slow emulator, not Dingus
+    sleep 1.5
+  done
+  echo "Never saw: $1"; grep -oE '(text|content-desc)="[^"]+"' $OUT/screen.xml | sort -u; exit 1
+}
+tap() { # the middle of the first thing with these words on it
+  read -r x1 y1 x2 y2 < <(grep -oE '<node [^>]*>' $OUT/screen.xml | grep -E "(text|content-desc)=\"$1" | tail -1 | grep -oE 'bounds="[^"]+"' | tr -c '0-9\n' ' ')
+  adb shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2))
+}
+adb shell settings put secure immersive_mode_confirmations confirmed
+adb push "/tmp/t/song.m4a" /sdcard/Music/song.m4a
+adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null
+SONG=$(adb shell content query --uri content://media/external/audio/media --projection _id:_display_name | sed -n 's/.*_id=\([0-9]*\), _display_name=song.m4a.*/\1/p' | head -1)
+[ -n "$SONG" ] || { echo 'The phone did not find the test song'; exit 1; }
+
+for id in app.dingus com.doyledit.dingus; do
+  echo "== $id"
+  adb install -r "build/Dingus$([ $id = app.dingus ] || echo -store).apk"
+  adb shell am start -W -n $id/app.dingus.MainActivity
+  see 'Get a ding'; adb exec-out screencap -p > $OUT/$id-home.png
+  # a file opened from another app
+  adb shell am start -W -a android.intent.action.VIEW -d content://media/external/audio/media/$SONG -t audio/mp4 --grant-read-uri-permission -n $id/app.dingus.MainActivity
+  see 'Save ringtone'; adb exec-out screencap -p > $OUT/$id-editor.png
+  tap 'Save ringtone'; see 'Who gets'; adb exec-out screencap -p > $OUT/$id-who.png
+  adb shell ls -l /sdcard/Ringtones/Dingus | tee $OUT/$id-saved.txt; grep -qE ' [1-9][0-9]{4,} .*song' $OUT/$id-saved.txt
+  # back leaves this screen, then the editor, then the app, which must still be running
+  adb shell input keyevent KEYCODE_BACK; see 'Save ringtone'
+  adb shell input keyevent KEYCODE_BACK; see 'Get a ding'
+  adb shell input keyevent KEYCODE_BACK; sleep 2
+  if adb shell dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity' | grep -q $id; then echo 'Back did not leave the app'; exit 1; fi
+  adb shell pidof $id >/dev/null || { echo 'Back closed the app instead of setting it aside'; exit 1; }
+  if adb logcat -d | grep -A5 'FATAL EXCEPTION' | grep -q "Process: $id"; then echo 'It crashed'; exit 1; fi
+  echo "$id works"
+done

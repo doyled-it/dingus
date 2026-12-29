@@ -1,0 +1,31 @@
+# Called by .github/workflows/release.yml. Both stores get the edition without YouTube.
+ID = 'com.doyledit.dingus'
+ROOT = File.expand_path('..', __dir__)
+
+platform :android do
+  desc 'Send the bundle and the listing to Google Play'
+  lane :store do
+    track = ENV['PLAY_TRACK'].to_s.empty? ? 'internal' : ENV['PLAY_TRACK']
+    options = { package_name: ID, json_key: ENV.fetch('PLAY_KEY'), aab: ENV.fetch('AAB'), track: track, metadata_path: "#{ROOT}/fastlane/play" }
+    begin
+      upload_to_play_store(**options, release_status: 'completed')
+    rescue StandardError => e
+      raise unless e.message.include?('draft app') # Google takes only drafts until the app has been published once
+      UI.important('Google says this app has not been published yet, so this goes up as a draft. Open Play Console to send it out.')
+      upload_to_play_store(**options, release_status: 'draft')
+    end
+  end
+end
+
+platform :ios do
+  desc 'Send the listing to App Store Connect and, if asked, the version to App Review'
+  lane :store do
+    key = app_store_connect_api_key(key_id: ENV.fetch('ASC_KEY_ID'), issuer_id: ENV.fetch('ASC_ISSUER_ID'), key_filepath: ENV.fetch('ASC_KEY'))
+    upload_to_app_store(
+      api_key: key, app_identifier: ID, app_version: ENV.fetch('VERSION'), skip_binary_upload: true, force: true,
+      metadata_path: "#{ROOT}/fastlane/appstore", screenshots_path: "#{ROOT}/fastlane/screenshots", overwrite_screenshots: true,
+      submit_for_review: ENV['APP_STORE_SUBMIT'] == 'true', automatic_release: true, precheck_include_in_app_purchases: false,
+      submission_information: { add_id_info_uses_idfa: false, export_compliance_uses_encryption: false }
+    )
+  end
+end

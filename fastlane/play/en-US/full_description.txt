@@ -1,0 +1,26 @@
+Dingus turns a song, a voice memo or a video on your phone into a ringtone or a notification sound.
+
+Open a file, find the good bit on the waveform, and save. Then pick who gets it: everyone who calls, one person, or every notification.
+
+CUTTING
+• Drag the start and end, or type exact times
+• Zoom, scroll and tap anywhere to listen
+• Mark the spots you like and come back to them
+• Fade in, fade out, and even out the volume
+• Hear exactly what will be saved
+• Undo everything
+• Works upright and sideways
+
+SAVING
+• Set it for the whole phone or for one contact, right in the app
+• Find your sounds in Ringtones/Dingus and Notifications/Dingus
+• Copy them to Google Drive, Proton Drive, OneDrive, Dropbox or any folder
+
+PRIVATE
+• No ads, no account, no tracking
+• The app has no internet permission, so nothing can leave your phone
+• Free and open source
+
+Dingus asks for Contacts only when you give one person their own ringtone, and for permission to change system settings only when you set a sound for the whole phone.
+
+Please use sounds that you have the right to use.

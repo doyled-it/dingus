@@ -1,0 +1,23 @@
+Dingus turns a song, a voice memo or a video on your iPhone into a ringtone or a text tone.
+
+Open a file, find the good bit on the waveform, and save. Then hand it to iPhone and choose Use as Ringtone. After that you can pick it for everyone in Settings, or for one person in Contacts.
+
+CUTTING
+• Drag the start and end, or type exact times
+• Zoom, scroll and tap anywhere to listen
+• Mark the spots you like and come back to them
+• Fade in, fade out, and even out the volume
+• Hear exactly what will be saved
+• Undo everything
+• Works upright and sideways
+
+SAVING
+• Your sounds stay in the Files app, under On My iPhone, Dingus
+• Copy them to iCloud Drive, Google Drive, Proton Drive, OneDrive or Dropbox
+
+PRIVATE
+• No ads, no account, no tracking
+• Everything happens on your iPhone
+• Free and open source
+
+Ringtones on iPhone must be shorter than 30 seconds, so Dingus stops at 29.5. Songs with copy protection, such as Apple Music downloads, cannot be opened. Please use sounds that you have the right to use.

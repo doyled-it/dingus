@@ -1,0 +1,3 @@
+Dingus makes ringtones from audio files the person already has. There is no account and no network use.
+
+To try it: save any audio file to the Files app (a voice memo works), open Dingus, tap Open a file and choose it. Drag the two round handles under the waveform, tap the bell to listen, then tap Save ringtone. Tap Hand it to iPhone and choose Use as Ringtone in the share sheet (iOS 26 or later).

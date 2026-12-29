@@ -1,0 +1,180 @@
+@font-face{font-family:Bagel;src:url(bagel.woff2) format("woff2");font-display:block}
+@font-face{font-family:Gabarito;src:url(gabarito.woff2) format("woff2");font-weight:400 900;font-display:block}
+:root{
+  color-scheme:light;
+  --ground:#ffb3d6;--ink:#3b0a28;--sheet:#fff6fa;--pale:#ffd9ea;
+  --blue:#2b3fe0;--on-blue:#fff6fa;--rest:#a02460;--well:#f3a0c8;
+  /* One light, from above. Three heights: sunk (tracks, fields), level (the ground and plain text), raised (anything to press).
+     A raised thing has a lit top edge, a solid side and a shadow in the ground's own hue; pressing it takes up the side. */
+  --cast:0 9px 16px -5px rgb(122 16 76/.38);
+  --key:inset 0 2px 0 rgb(255 255 255/.9),0 4px 0 #cf7ba7,var(--cast);
+  --key-blue:inset 0 2px 0 rgb(255 255 255/.35),0 5px 0 #17248c,var(--cast);
+  --key-plum:inset 0 1.500px 0 rgb(255 255 255/.28),0 3px 0 #1d0212,var(--cast);
+  --sunk:inset 0 3px 5px rgb(122 16 76/.3),inset 0 -1px 0 rgb(255 255 255/.25),0 1.500px 0 rgb(255 255 255/.5);
+  --slab:linear-gradient(#fffbfd,#ffe9f3);
+  --plate:#3b0a28;--on-plate:#fff6fa;--white:#fff6fa;--pupil:#3b0a28;
+  --big:Bagel,system-ui,sans-serif;--text:Gabarito,system-ui,sans-serif;
+  --press:120ms;--open:240ms;--out:cubic-bezier(.2,0,0,1);
+}
+@media (prefers-reduced-motion:reduce){:root{--press:0ms;--open:0ms}}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--ground);color:var(--ink);font:600 18px/1.3 var(--text);-webkit-user-select:none;user-select:none}
+.ios body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{display:none;height:100%;overflow-y:auto;overscroll-behavior:contain}
+[data-screen=home] #home,[data-screen=loading] #loading,[data-screen=editor] #editor,[data-screen=who] #who{display:grid}
+button,input,select{font:inherit;color:inherit}
+input{-webkit-user-select:text;user-select:text}
+button{border:0;background:none;padding:0;min-height:48px;touch-action:manipulation;cursor:pointer}
+h1:focus{outline:none}
+h1{font:400 50px/1.02 var(--big);letter-spacing:-.02em;color:var(--blue);text-wrap:balance}
+h2{font:400 25px/1.1 var(--big);color:var(--blue)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.800;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;flex:none}
+.icon{width:48px;display:grid;place-items:center;flex:none;transition:transform var(--press)} .icon:active{transform:scale(.88)}
+.go{font:400 25px/1.1 var(--big);background:linear-gradient(#4357f0,#2638cf);box-shadow:var(--key-blue);color:var(--on-blue);min-height:64px;padding:10px 24px;border-radius:32px;transition:transform var(--press)}
+.go:active,.small:active,.side:active svg,#toneList .open:active{transform:translateY(3px)} .go:disabled{cursor:default}
+.plain{justify-self:start;margin-left:-14px;font-weight:700;min-width:0;overflow-wrap:anywhere;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 12px;border-radius:24px}
+.plain:active{background:var(--pale)}
+.small{font-weight:700;background:var(--slab);box-shadow:var(--key);transition:transform var(--press);border-radius:24px;padding:0 20px}
+.row{display:flex;flex-wrap:wrap;gap:14px}
+.hush{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[hidden]{display:none!important}
+
+/* the bell himself */
+.bell svg{display:block;width:100%;height:auto;stroke:none;overflow:visible}
+.bell .shine{fill:none;stroke:#fff;stroke-opacity:.5;stroke-linecap:round} .bell .white{fill:var(--white)} .bell .pupil{fill:var(--pupil)}
+.bell .smile{fill:none;stroke:var(--pupil);stroke-width:3.500}
+.bell .knob{transition:transform var(--press)} #mascot:active .knob{transform:translateY(5px)} #play:active .knob{transform:translateY(9px)}
+@keyframes ding{0%{transform:rotate(0)}20%{transform:rotate(-3.500deg)}45%{transform:rotate(3deg)}70%{transform:rotate(-1.800deg)}100%{transform:rotate(0)}}
+.ding svg{animation:ding 420ms linear;transform-origin:50% 100%}
+@media (prefers-reduced-motion:reduce){.ding svg{animation:none}}
+
+/* home */
+#home{grid-template-columns:minmax(0,1fr);align-content:start;gap:26px;padding:18px 24px 32px;max-width:560px;margin:auto}
+#mascot{min-height:auto;width:min(62%,250px,32vh);transform:rotate(-7deg);margin-left:-6px;border-radius:40px}
+.ask,#urlForm,#tones,#toneList{grid-template-columns:minmax(0,1fr)}
+.ask{display:grid;gap:16px}
+form{display:grid;gap:12px;margin-top:12px} #get{margin-top:6px}
+.field{display:flex;background:var(--pale);box-shadow:var(--sunk);border-radius:30px}
+.field:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+.field input{flex:1;min-width:0;min-height:60px;border:0;background:none;padding:0 8px 0 22px;font-size:19px;font-weight:500;outline:0}
+.field button{color:var(--blue);font-weight:700;font-size:19px;padding:0 24px 0 12px;border-radius:30px}
+#hint{font-weight:600} #hint:empty{display:none}
+#tones{display:grid;gap:16px;margin-top:10px} #toneList{list-style:none;padding:0;display:grid;gap:16px}
+#toneList li{position:relative;display:flex;align-items:center;border-radius:30px}
+#toneList .open{flex:1;min-width:0;min-height:70px;padding:10px 18px 10px 72px;border-radius:30px;background:var(--slab);box-shadow:var(--key);transition:transform var(--press);display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:left}
+#toneList .hear{position:absolute;left:10px;top:50%;margin-top:-26px;width:52px;height:52px;min-height:52px;display:grid;place-items:center;border-radius:50%;color:var(--blue)} #toneList .hear svg{width:42px;height:42px;padding:7px;border-radius:50%;background:var(--pale);box-shadow:var(--sunk)}
+#toneList li:has(.open:active) .hear{transform:translateY(3px)} #toneList .hear:active svg{transform:scale(.92)}
+#toneList .on svg{background:var(--blue);color:var(--on-blue);box-shadow:none}
+#toneList span{min-width:0;font-weight:700;overflow-wrap:anywhere} #toneList small{display:block;font-size:16px;font-weight:500}
+#toneList .open svg{width:84px;height:40px;fill:var(--blue);stroke:none} #toneList .was{fill:#a9b3f5} #toneSay:empty{display:none}
+#gone{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:520px;margin:auto;display:none;align-items:center;gap:10px;padding:4px 8px 4px 22px;border-radius:28px;background:linear-gradient(#5c1a42,#3b0a28);box-shadow:var(--key-plum);color:var(--on-plate)} [data-screen=home] #gone{display:flex} [data-screen=home]:has(#gone:not([hidden])) #home{padding-bottom:96px}
+#gone span{flex:1;min-width:0;padding:8px 0;overflow-wrap:anywhere} #gone button{font-weight:700;padding:0 16px;border-radius:24px;text-decoration:underline;text-underline-offset:4px} #gone :focus-visible{outline-color:var(--on-plate);outline-offset:-4px}
+
+/* loading: the picture is the progress bar, and Dingus watches it fill */
+#loading{--f:0;--sweep:1500ms;grid-template:"scene" auto "facts" auto "row" auto/minmax(0,1fr);align-content:center;gap:28px;padding:20px 24px 28px;max-width:560px;margin:auto}
+.scene{grid-area:scene} .facts{grid-area:facts;display:grid;gap:4px} #loading .row{grid-area:row;margin-top:2px}
+#loadBell{width:min(46%,30vh);margin:0 0 -1px 22px}
+#card{position:relative;aspect-ratio:16/9;background:var(--pale);border-radius:26px;box-shadow:0 5px 0 #cf7ba7,0 18px 28px -8px rgb(122 16 76/.45);overflow:hidden;isolation:isolate}
+#card svg,#card img{position:absolute;inset:0;width:100%;height:100%;stroke:none;object-fit:cover}
+#bars{fill:var(--ground)} .lit svg{fill:var(--blue)}
+#card img{animation:show 240ms var(--out)} @keyframes show{from{opacity:0}}
+#card>img{filter:grayscale(1);opacity:.42} #card:has(>img:not([hidden])){background:var(--sheet)} #card:has(>img:not([hidden])) svg{display:none}
+.lit{position:absolute;inset:0;overflow:hidden;transform:translateX(calc(var(--f)*100% - 100%))} .lit div{position:absolute;inset:0;transform:translateX(calc(100% - var(--f)*100%))}
+.head{position:absolute;inset:0;transform:translateX(calc(var(--f)*100%))} .head i{position:absolute;top:0;bottom:0;left:-3px;width:6px;background:var(--plate);box-shadow:0 0 0 2px var(--white)}
+.lit,.lit div,.head{transition:transform 260ms linear}
+.wait .lit{visibility:hidden} .wait .head{transition:none;animation:sweep var(--sweep) ease-in-out infinite alternate}
+@keyframes sweep{from{transform:translateX(9%)}to{transform:translateX(91%)}}
+#loadBell .pupil{transition:transform 260ms linear}
+.wait #loadBell .pupil{transition:none;animation:watch var(--sweep) ease-in-out infinite alternate}
+@keyframes watch{from{transform:translate(-4px,4px)}to{transform:translate(4px,4px)}}
+#loadTitle{font:700 25px/1.2 var(--text);letter-spacing:-.005em;color:var(--ink);overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:2.400em}
+#loadBy{font-weight:500;min-height:1.300em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#loadStep{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;margin-top:10px;min-height:1.300em;color:var(--ink);font-variant-numeric:tabular-nums} #loadStep span+span{font-weight:500}
+@media (prefers-reduced-motion:reduce){.wait .head{display:none} .wait #loadBell .pupil{animation:none} .lit,.lit div,.head{transition:none} #card img{animation:none}}
+
+/* editor, upright */
+/* Space says what belongs together: the track with its map and times, then the bell, then Save. */
+#editor{--near:10px;--mid:16px;--far:28px;--end:22px;padding:4px 20px 18px;gap:0;grid-template:"head" auto "kind" auto "stage" minmax(176px,1fr) "map" auto "time" auto "play" auto "save" auto/minmax(0,1fr);position:relative}
+#editor header{grid-area:head;display:flex;align-items:center;margin:0 -14px var(--near)} #undo:disabled{visibility:hidden}
+#name{flex:1;min-width:0;min-height:48px;border:0;background:none;font:400 27px/1.2 var(--big);text-overflow:ellipsis;padding:0 4px;border-radius:12px}
+#name:focus{background:var(--sheet);outline-offset:0}
+.kinds{grid-area:kind;display:grid;grid-template-columns:1fr 1fr;position:relative;background:var(--well);box-shadow:var(--sunk);border-radius:28px;padding:4px}
+.kinds::before{content:"";position:absolute;inset:4px auto 7px 4px;width:calc(50% - 4px);border-radius:24px;background:linear-gradient(#5c1a42,#3b0a28);box-shadow:var(--key-plum);transition:transform 200ms var(--out)} .kinds:has(:last-child[aria-checked=true])::before{transform:translateX(100%)}
+@media (prefers-reduced-motion:reduce){.kinds::before{transition:none}}
+.kinds button{position:relative;font-weight:700;padding:0 14px;border-radius:24px}
+.kinds [aria-checked=true]{color:var(--on-plate)}
+#stage{grid-area:stage;position:relative;min-height:0;margin:var(--mid) -20px 4px}
+#wave{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#note{position:absolute;left:16px;right:16px;top:0;display:flex;align-items:center;gap:6px;background:var(--plate);color:var(--on-plate);border-radius:26px;padding:4px 4px 4px 20px;font-size:17px;line-height:1.2}
+#note span{flex:1;padding:6px 0} #note :focus-visible{outline-color:var(--on-plate);outline-offset:-4px}
+.map{grid-area:map;display:flex;align-items:center;background:var(--well);box-shadow:var(--sunk);border-radius:24px} .map .icon{width:46px}
+#overview{flex:1;min-width:0;height:40px;touch-action:none}
+.mark{grid-area:map;display:flex;align-items:center;gap:7px;min-width:0} #markAt{flex:1 1 0;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums} .mark .small{padding:0 12px;font-size:17px;flex:none;background:linear-gradient(#4357f0,#2638cf);box-shadow:var(--key-blue);color:var(--on-blue)} .mark .icon{width:43px}
+@media (max-width:399px){#markAt{display:none} .mark .small{padding:0 10px;font-size:17px} .mark #markGone{margin-left:auto}}
+#marks{top:0;left:0;padding:0;list-style:none} #marks:has(:focus-visible){width:auto;height:auto;clip-path:none;overflow:visible;z-index:2;left:16px;top:120px;background:var(--sheet);border-radius:20px;padding:6px 16px}
+.ring{margin:var(--far) 0 var(--end);grid-area:play;display:grid;grid-template-columns:minmax(56px,auto) minmax(0,1fr) minmax(56px,auto);align-items:center;gap:0} #fades{margin-left:-6px} #mark{margin-right:-6px}
+.side{min-width:58px;display:grid;justify-items:center;align-content:center;gap:4px;font-weight:700;font-size:16px;line-height:1.05;border-radius:18px} #mark span{width:min-content} .side span{min-height:2.100em}
+.side{gap:9px} .side svg{width:50px;height:50px;padding:12px;background:var(--slab);box-shadow:var(--key);border-radius:50%;transition:transform var(--press)}
+.side[aria-expanded=true] svg{background:linear-gradient(#5c1a42,#3b0a28);box-shadow:var(--key-plum);color:var(--on-plate)}
+.deck{display:contents}
+.times{margin-top:14px;grid-area:time;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(7.600em,100%),1fr));gap:14px}
+.time{background:var(--pale);box-shadow:var(--sunk);border-radius:28px;padding:9px 2px 4px;text-align:center;min-width:0}
+.time label{font-size:16px;line-height:1.1;display:block} .time>div{display:flex;align-items:center;justify-content:space-between;color:var(--ink)}
+.time .icon{color:var(--blue)} .time .icon svg{width:36px;height:36px;padding:7px;stroke-width:4;border-radius:50%;background:var(--slab);box-shadow:inset 0 1.500px 0 #fff,0 3px 0 #cf7ba7,0 6px 8px -3px rgb(122 16 76/.35);transition:transform var(--press)} .time .icon:active{transform:none} .time .icon:active svg{transform:translateY(2px)}
+.time input{flex:1;width:0;min-width:0;min-height:44px;text-align:center;border:0;background:none;font:400 24px/1 var(--big);padding:0;margin:0 -5px;border-radius:10px;outline-offset:-3px}
+.long .time input{font-size:20px}
+@media (max-width:399px){.time .icon{width:44px} .time .icon svg{width:32px;height:32px;padding:6px} .time input{font-size:21px} .long .time input{font-size:17px}}
+.shape{visibility:hidden;grid-row:map-start/time-end;grid-column:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:center;gap:14px;font-weight:600;font-size:17px}
+.fading .shape{visibility:visible} .fading .map,.fading .mark,.fading .times{visibility:hidden}
+.shape label{display:grid;gap:8px;text-align:center}
+.shape select{appearance:none;-webkit-appearance:none;border:0;width:100%;min-width:0;min-height:52px;padding:0 6px;border-radius:26px;background:var(--slab);box-shadow:var(--key);font:400 21px var(--big);color:var(--blue);text-align:center;text-align-last:center}
+.shape option{background:Canvas;color:CanvasText}
+#play{min-height:auto;justify-self:center;width:min(100%,272px,34vh);border-radius:120px 120px 26px 26px}
+#play text{font:400 28px var(--big);fill:var(--on-blue)} #playLabel path,#playLabel rect{fill:var(--on-blue)}
+#play .s{display:none} #play.on .s{display:block} #play.on .p{display:none}
+#save{grid-area:save;background:var(--slab);box-shadow:var(--key);color:var(--blue);min-height:58px}
+
+@media (orientation:portrait) and (max-height:760px){#editor{--near:4px;--mid:8px;--far:16px;--end:12px;padding-bottom:12px;grid-template-rows:auto auto minmax(140px,1fr) auto auto auto auto} #play{width:min(100%,272px,25vh)} #save{min-height:52px} .time{padding-top:5px} .side{gap:6px} .side svg{width:44px;height:44px;padding:10px}}
+
+/* who gets it */
+#who{padding:8px 24px 18px;gap:20px;grid-template:"back" auto "title" auto "pick" auto "result" auto "extra" 1fr "done" auto/minmax(0,1fr);max-width:600px;margin:auto}
+#whoBack{grid-area:back;margin:0 0 -12px -14px} .title{grid-area:title} #pick{grid-area:pick} #result{grid-area:result} .extra{grid-area:extra} #done{grid-area:done} #who h1{font-size:54px} .title{display:grid;gap:14px} #whoName{overflow-wrap:anywhere}
+#pick{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.arch{background:radial-gradient(120% 90% at 32% 10%,#7f8dff,#3f52f0 32%,#2b3fe0 60%,#1f2fae);box-shadow:inset 0 2px 0 rgb(255 255 255/.4),0 6px 0 #17248c,0 16px 24px -8px rgb(122 16 76/.45);color:var(--on-blue);border-radius:200px 200px 34px 34px;min-height:min(240px,30vh);padding:34px 8px 18px;display:grid;justify-items:center;align-content:center;grid-template-rows:auto minmax(2.160em,auto);gap:12px;font:400 24px/1.08 var(--big);text-wrap:balance;transition:transform var(--press)}
+.arch:active{transform:translateY(4px)} .arch svg{width:64px;height:64px;stroke-width:2}
+.arch.set{background:linear-gradient(#5c1a42,#3b0a28 60%);box-shadow:var(--key-plum);color:var(--on-plate)} .arch:disabled{opacity:.7}
+#who.old{gap:16px} #who.old .arch{min-height:min(190px,22vh);padding-top:24px} #result:empty{display:none}
+#extras button{width:100%;min-height:60px;padding:6px 0;display:flex;align-items:center;gap:14px;text-align:left;font-weight:700;border-radius:14px}
+#extras button:active{background:var(--pale);box-shadow:0 0 0 8px var(--pale)} #extras small{display:block;font-size:16px;font-weight:500}
+#whoWhere{font-weight:500;font-size:17px;padding:10px 0 0}
+#done{background:var(--slab);box-shadow:var(--key);color:var(--ink);min-height:58px}
+#pick.steps{grid-template-columns:1fr;gap:16px} #pick ol{padding:0;list-style:none;counter-reset:n;display:grid;gap:12px}
+#pick li{counter-increment:n;display:flex;gap:14px;align-items:center} #pick li::before{content:counter(n);font:400 22px/40px var(--big);width:40px;height:40px;flex:none;text-align:center;border-radius:50%;background:var(--plate);color:var(--on-plate)}
+
+/* sideways phone */
+@media (orientation:landscape) and (max-height:560px) and (min-width:520px){
+  #home{grid-template-columns:minmax(150px,30%) minmax(0,1fr);max-width:900px;gap:8px 28px;align-items:start}
+  #home h1{font-size:36px} #mascot{width:min(100%,50vh);margin-top:8px} #tones{grid-column:2}
+  #loading{grid-template:"scene facts" 1fr "scene row" auto/minmax(0,min(50%,118vh)) minmax(0,1fr);gap:14px 28px;max-width:940px;padding:10px 24px 16px} .facts{align-self:end} #loadBell{width:min(38%,28vh)} #loading .row{padding-bottom:8px}
+  #editor{padding:4px 14px 10px;gap:6px 12px;align-items:center;grid-template:"head kind save" auto "stage stage stage" minmax(110px,1fr) "map map map" auto "deck deck deck" auto/minmax(0,1fr) auto auto}
+  #editor header{margin-block:0} .times,.ring{margin-block:0}
+  .deck{grid-area:deck;display:grid;grid-template-columns:minmax(0,400px) auto;align-items:center;justify-content:space-between;gap:20px;padding:4px 12px 4px 4px} .times,.shape{grid-area:1/1} .ring{grid-area:1/2} .shape label{gap:5px} .shape select{min-height:44px} .fading .map,.fading .mark{visibility:visible} .time .icon{width:44px} .time input{font-size:21px} .long .time input{font-size:18px}
+  #editor header{margin-left:-6px} #name{font-size:24px}
+  .kinds button{min-height:44px} #save{font-size:20px;min-height:48px;padding:4px 20px}
+  #stage{align-self:stretch;margin:0 -14px} .side span{min-height:0} #mark span{min-height:2.100em} .ring{align-items:start} #play{align-self:center} #overview{height:30px} .map .icon{min-height:36px;height:36px}
+  .times{gap:8px} .time{border-radius:24px;padding-top:6px;padding-bottom:0}
+  .ring{grid-template-columns:auto auto auto;gap:4px} #fades,#mark{margin:0} .side{gap:7px} .side svg{width:44px;height:44px;padding:10px} .mark .small{min-height:36px} .mark .icon{min-height:36px} #markAt{font-size:18px}
+  #play{width:min(180px,46vh)} .ring{gap:14px}
+  #who{max-width:900px;grid-template:"back title extra" auto "pick pick extra" minmax(0,1fr) "result result done" auto/auto minmax(0,1fr) minmax(0,1fr);gap:8px 20px;align-content:stretch;padding-top:6px}
+  #whoBack{margin:0 -12px 0 -8px} .title{gap:2px} #who h1{font-size:33px} #who h1 br{display:none}
+  .old .arch{min-height:90px} #extras button{min-height:50px} .arch{min-height:130px;height:100%;padding:16px 8px;gap:6px;font-size:21px} .arch svg{width:46px;height:46px}
+  #result{align-self:center}
+}
+@media (orientation:landscape) and (max-height:560px) and (max-width:800px){
+  .kinds button{padding:0 10px;font-size:17px} #save{padding:4px 14px;font-size:18px} #name{font-size:21px}
+  #play{width:min(150px,40vh)} .ring{gap:10px} .side{min-width:52px}
+  .deck{grid-template-columns:minmax(0,300px) auto} .times{grid-template-columns:1fr;gap:8px;width:208px} .time{display:flex;align-items:center;padding:0 0 0 16px} .time label{width:44px;text-align:left} .time>div{flex:1} .time input{width:66px;flex:none;margin:0}
+}
+@media (max-width:350px){#editor{padding-inline:12px} #editor header{margin-inline:-10px} #stage{margin-inline:-12px} .times{gap:6px} .time input{font-size:20px} .long .time input{font-size:16px} h1{font-size:43px} .arch{font-size:21px}}

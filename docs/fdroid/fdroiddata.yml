@@ -1,0 +1,33 @@
+# Draft for the main F-Droid catalogue (gitlab.com/fdroid/fdroiddata, metadata/app.dingus.yml). Not tested on F-Droid's builders yet.
+# Replace the three version lines with a real release before sending it.
+Categories:
+  - Multimedia
+License: AGPL-3.0-only
+AuthorName: doyled-it
+WebSite: https://doyled-it.github.io/dingus/
+SourceCode: https://github.com/doyled-it/dingus
+IssueTracker: https://github.com/doyled-it/dingus/issues
+
+AutoName: Dingus
+
+RepoType: git
+Repo: https://github.com/doyled-it/dingus.git
+
+Builds:
+  - versionName: 0.7.0
+    versionCode: 7
+    commit: v0.7.0
+    sudo:
+      - apt-get update
+      - apt-get install -y aapt apksigner zipalign dalvik-exchange libandroid-23-java default-jdk-headless nodejs npm zip
+    output: build/Dingus.apk
+    build: UNSIGNED=1 android/build.sh
+
+AntiFeatures:
+  NonFreeNet:
+    en-US: Links are fetched from YouTube. Opening a file on the phone needs no network.
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9.]+$
+CurrentVersion: 0.7.0
+CurrentVersionCode: 7

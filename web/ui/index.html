@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' dingus:; style-src 'self' dingus: 'unsafe-inline'; media-src 'self' dingus: blob:; img-src 'self' dingus: data:; connect-src 'self' dingus: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light">
+<title>Dingus</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="home">
+
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.500 5.500L8 12l6.500 6.500"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.500" width="10" height="19" rx="2.500"/><path d="M11 18.500h2"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 4.500h14a2 2 0 0 1 2 2V15a2 2 0 0 1-2 2h-7l-4.500 3.500V17H5a2 2 0 0 1-2-2V6.500a2 2 0 0 1 2-2z"/></symbol>
+  <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c1-4 4-5.500 7.500-5.500s6.500 1.500 7.500 5.500"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6.500a2 2 0 0 1 2-2h4l2.500 3H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3.500M8 7l4-3.500L16 7M5 12v7a1.500 1.500 0 0 0 1.500 1.500h11A1.500 1.500 0 0 0 19 19v-7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 4L4.500 8.500L9 13M5 8.500h9.500a5 5 0 0 1 0 10H9"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4h12l-3 4.500L18 13H6"/></symbol>
+  <symbol id="i-bin" viewBox="0 0 24 24"><path d="M4.500 7h15M9.500 7V4h5v3M6.500 7l1 13h9l1-13"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M9 6.500v11l8.500-5.500z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect fill="currentColor" x="7.500" y="7.500" width="9" height="9" rx="1"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="4"/><path fill="currentColor" stroke-width="1.500" d="M10.500 9.500v5l4-2.500z"/></symbol>
+  <symbol id="i-fade" viewBox="0 0 24 24"><path d="M3 18.500L9.500 6h5L21 18.500z"/></symbol>
+  <defs>
+    <radialGradient id="g-dome" cx=".34" cy=".2" r=".95"><stop offset="0" stop-color="#7f8dff"/><stop offset=".3" stop-color="#3f52f0"/><stop offset=".62" stop-color="#2b3fe0"/><stop offset="1" stop-color="#1a2896"/></radialGradient>
+    <linearGradient id="g-plate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a3259"/><stop offset=".28" stop-color="#4c1236"/><stop offset="1" stop-color="#260418"/></linearGradient>
+    <linearGradient id="g-stem" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#260418"/><stop offset=".35" stop-color="#6b2850"/><stop offset="1" stop-color="#260418"/></linearGradient>
+    <radialGradient id="g-eye" cx=".45" cy=".4" r=".62"><stop offset=".55" stop-color="#fff9fc"/><stop offset="1" stop-color="#d9bfe0"/></radialGradient>
+    <radialGradient id="g-cast"><stop offset="0" stop-color="#6a0f42" stop-opacity=".5"/><stop offset="1" stop-color="#6a0f42" stop-opacity="0"/></radialGradient>
+  </defs>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4.500 19.500l1-4.500L16 4.500l3.500 3.500L9 18.500z"/></symbol>
+</svg>
+
+<main id="home">
+  <button type="button" id="mascot" class="bell" aria-label="Ding">
+    <svg viewBox="4 6 92 84" aria-hidden="true"><ellipse cx="50" cy="85.500" rx="54" ry="6" fill="url(#g-cast)"/><g class="knob"><rect fill="url(#g-stem)" x="45" y="17" width="10" height="22"/><rect fill="url(#g-plate)" x="37" y="11" width="26" height="11" rx="5.500"/></g><path fill="url(#g-dome)" d="M12 74a38 43 0 0 1 76 0z"/><path class="shine" stroke-width="3.500" d="M18.500 63q2.500-11 9.500-18"/><rect fill="url(#g-plate)" x="7" y="72" width="86" height="14" rx="7"/><circle fill="url(#g-eye)" cx="37" cy="50" r="11"/><circle fill="url(#g-eye)" cx="62" cy="47" r="8"/><circle class="pupil" cx="41" cy="53" r="5"/><circle class="pupil" cx="60" cy="43.500" r="3.800"/><path class="smile" d="M44 63q9 5 18 -2"/><path class="white" d="M52 65l6-1v5.500h-5z"/></svg>
+  </button>
+  <div class="ask">
+    <!--youtube-->
+    <h1 tabindex="-1">Paste a song. <br>Get a ding.</h1>
+    <form id="urlForm" novalidate>
+      <label for="url">YouTube link</label>
+      <div class="field">
+        <input id="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="hint">
+        <button type="button" id="paste">Paste</button>
+      </div>
+      <p id="hint" role="alert"></p>
+      <div class="row" id="failed" hidden><button type="button" id="retry" class="small">Try again</button><button type="button" id="copyLog" class="small">Copy details</button></div>
+      <button type="submit" id="get" class="go">Get the audio</button>
+    </form>
+    <button type="button" id="openFile" class="plain"><svg><use href="#i-file"/></svg>Open a file instead</button>
+    <!--/youtube-->
+    <!--store
+    <h1 tabindex="-1">Pick a song. <br>Get a ding.</h1>
+    <p>Any song, voice memo or video on this phone.</p>
+    <p id="hint" role="alert"></p>
+    <div class="row" id="failed" hidden><button type="button" id="copyLog" class="small">Copy details</button></div>
+    <button type="button" id="openFile" class="go">Open a file</button>
+    store-->
+    <input type="file" id="file" accept="audio/*,video/*" hidden>
+    <button type="button" id="resume" class="plain" hidden><svg><use href="#i-pencil"/></svg><span></span></button>
+  </div>
+  <section id="tones" hidden>
+    <h2>Your dings</h2>
+    <ul id="toneList"></ul>
+    <p id="toneSay" role="alert"></p>
+  </section>
+</main>
+
+<main id="loading">
+  <div class="scene">
+    <div class="bell" id="loadBell"><svg viewBox="4 6 92 80" aria-hidden="true"><ellipse cx="50" cy="85.500" rx="54" ry="6" fill="url(#g-cast)"/><rect fill="url(#g-stem)" x="45" y="17" width="10" height="16"/><rect fill="url(#g-plate)" x="37" y="11" width="26" height="11" rx="5.500"/><path fill="url(#g-dome)" d="M12 74a38 43 0 0 1 76 0z"/><path class="shine" stroke-width="3.500" d="M18.500 63q2.500-11 9.500-18"/><rect fill="url(#g-plate)" x="7" y="72" width="86" height="14" rx="7"/><circle fill="url(#g-eye)" cx="37" cy="50" r="11"/><circle fill="url(#g-eye)" cx="62" cy="47" r="8"/><circle class="pupil" cx="37" cy="52" r="5"/><circle class="pupil" cx="62" cy="48.500" r="3.800"/><path class="smile" d="M44 63q9 5 18 -2"/><path class="white" d="M52 65l6-1v5.500h-5z"/></svg></div>
+    <div id="card" role="progressbar" aria-label="Getting the audio" aria-valuemin="0" aria-valuemax="100">
+      <svg id="bars" viewBox="0 0 320 180" preserveAspectRatio="none" aria-hidden="true"><path/></svg>
+      <img class="art" alt="" hidden>
+      <div class="lit"><div><svg viewBox="0 0 320 180" preserveAspectRatio="none" aria-hidden="true"><path/></svg><img class="art" alt="" hidden></div></div>
+      <div class="head"><i></i></div>
+    </div>
+  </div>
+  <div class="facts">
+    <h1 id="loadTitle" tabindex="-1"></h1>
+    <p id="loadBy"></p>
+    <p id="loadStep"><span></span><span></span></p>
+    <p id="loadSay" class="hush" role="status"></p>
+  </div>
+  <div class="row"><button type="button" id="cancel" class="small">Cancel</button><button type="button" id="loadLog" class="small" hidden>Copy details</button></div>
+</main>
+
+<main id="editor">
+  <h1 class="hush" tabindex="-1">Cut your ding</h1>
+  <header>
+    <button type="button" id="back" class="icon" aria-label="Close"><svg><use href="#i-x"/></svg></button>
+    <input id="name" aria-label="Name" autocomplete="off" spellcheck="false" maxlength="60" enterkeyhint="done">
+    <button type="button" id="undo" class="icon" aria-label="Undo"><svg><use href="#i-undo"/></svg></button>
+  </header>
+  <div class="kinds" role="radiogroup" aria-label="Use as">
+    <button type="button" role="radio" data-kind="ringtone">Ringtone</button>
+    <button type="button" role="radio" data-kind="notification">Notification</button>
+  </div>
+  <div id="stage">
+    <canvas id="wave" role="img" aria-label="Waveform. The start, end and mark buttons below do the same jobs."></canvas>
+    <p id="note" hidden><span></span><button type="button" class="icon" aria-label="Dismiss"><svg><use href="#i-x"/></svg></button></p>
+  </div>
+  <div class="map">
+    <button type="button" id="zoomOut" class="icon" aria-label="Zoom out"><svg><use href="#i-minus"/></svg></button>
+    <canvas id="overview" aria-hidden="true"></canvas>
+    <button type="button" id="zoomIn" class="icon" aria-label="Zoom in"><svg><use href="#i-plus"/></svg></button>
+  </div>
+  <div class="mark" id="markBar" role="group" hidden>
+    <span id="markAt"></span>
+    <button type="button" class="small" id="markStart">Start here</button>
+    <button type="button" class="small" id="markEnd">End here</button>
+    <button type="button" class="small" id="markUse">Use this cut</button>
+    <button type="button" class="icon" id="markGone" aria-label="Remove this mark"><svg><use href="#i-bin"/></svg></button>
+    <button type="button" class="icon" id="markShut" aria-label="Close"><svg><use href="#i-x"/></svg></button>
+  </div>
+  <ul id="marks" class="hush" aria-label="Marks"></ul>
+  <p id="say" class="hush" role="status"></p>
+  <div class="deck">
+  <div class="times">
+    <div class="time"><label for="start">Start</label><div><button type="button" class="icon" data-nudge="start,-1" aria-label="Start earlier"><svg><use href="#i-minus"/></svg></button><input id="start" inputmode="text" autocomplete="off"><button type="button" class="icon" data-nudge="start,1" aria-label="Start later"><svg><use href="#i-plus"/></svg></button></div></div>
+    <div class="time"><label for="end">End</label><div><button type="button" class="icon" data-nudge="end,-1" aria-label="End earlier"><svg><use href="#i-minus"/></svg></button><input id="end" inputmode="text" autocomplete="off"><button type="button" class="icon" data-nudge="end,1" aria-label="End later"><svg><use href="#i-plus"/></svg></button></div></div>
+  </div>
+  <div class="ring">
+    <button type="button" id="fades" class="side" aria-expanded="false" aria-controls="shape"><svg><use href="#i-fade"/></svg><span>Fades</span></button>
+    <button type="button" id="play" class="bell">
+    <svg viewBox="0 0 300 150" aria-hidden="true"><ellipse cx="150" cy="149" rx="165" ry="15" fill="url(#g-cast)"/><g class="knob"><rect fill="url(#g-stem)" x="138" y="8" width="24" height="34"/><rect fill="url(#g-plate)" x="116" y="0" width="68" height="20" rx="10"/></g><path fill="url(#g-dome)" d="M18 128a132 102 0 0 1 264 0z"/><path class="shine" stroke-width="9" d="M44 100q9-30 36-48"/><rect fill="url(#g-plate)" x="0" y="124" width="300" height="26" rx="13"/><circle fill="url(#g-eye)" cx="126" cy="60" r="19"/><circle fill="url(#g-eye)" cx="170" cy="56" r="14"/><circle class="pupil" id="pupilA" cx="126" cy="60" r="8.500"/><circle class="pupil" id="pupilB" cx="170" cy="56" r="6.500"/><g id="playLabel"><path class="p" d="M0 -20v18a1.500 1.500 0 0 0 2.200 1.300l15-9a1.500 1.500 0 0 0 0-2.600l-15-9a1.500 1.500 0 0 0-2.200 1.300z"/><rect class="s" x="0" y="-20" width="17" height="19" rx="3"/><text id="playText" x="25" y="0"></text></g></svg>
+  </button>
+    <button type="button" id="mark" class="side"><svg><use href="#i-flag"/></svg><span></span></button>
+  </div>
+  <div class="shape" id="shape">
+    <label>Fade in <select id="fadeIn"></select></label>
+    <label>Fade out <select id="fadeOut"></select></label>
+    <label>Volume <select id="loud"><option value="1">full</option><option value="">as is</option></select></label>
+  </div>
+  </div>
+  <button type="button" id="save" class="go"></button>
+</main>
+
+<main id="who">
+  <button type="button" id="whoBack" class="icon" aria-label="Back to the editor"><svg><use href="#i-back"/></svg></button>
+  <div class="title"><h1 tabindex="-1">Who gets <br>this ding?</h1><p id="whoName"></p></div>
+  <div id="pick"></div>
+  <p id="result" role="status"></p>
+  <div class="extra"><div id="extras"></div><p id="whoWhere"></p></div>
+  <button type="button" id="done" class="go">Done</button>
+</main>
+
+<div id="gone" hidden><span role="status"></span><button type="button" id="unGone">Undo</button></div>
+
+<script src="ui.js"></script>
+</body>
+</html>
