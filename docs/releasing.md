@@ -26,8 +26,19 @@ Settings, Secrets and variables, Actions.
 |---|---|---|
 | `PLAY_TRACK` | `internal` | `alpha` for closed testing, `production` once Google allows it |
 | `APP_STORE_SUBMIT` | off: uploads to TestFlight and fills in the listing | `true` to also send each release to App Review and publish it when approved |
+| `PLAY_URL`, `APP_STORE_URL` | not set | The address of each store page once it is public. The website then links to it |
 
-Settings, Pages, Source: **GitHub Actions**. This turns on the website, the privacy policy and the F-Droid repository.
+## The website, once
+
+`dingus.doyled-it.com` is `site/`, published to GitHub Pages by the Website workflow. The F-Droid repository lives there too, at
+`/fdroid/repo`. Phones remember that address and the `fdroid` key, so neither may ever change.
+
+1. Settings, Pages, Source: **GitHub Actions**.
+2. On the same page, Custom domain: `dingus.doyled-it.com`.
+3. In Cloudflare, DNS for `doyled-it.com`, add a `CNAME` record: name `dingus`, target `doyled-it.github.io`, **DNS only** (grey cloud).
+4. Actions, Website, Run workflow. When GitHub allows it, turn on **Enforce HTTPS** under Pages.
+
+Before the first release the page says that nothing is out yet. After that it always offers the newest one.
 
 Losing the keystore means that nobody can update the full edition without removing it first. Keep a copy outside GitHub.
 
@@ -40,15 +51,16 @@ Losing the keystore means that nobody can update the full edition without removi
 4. In Play Console, Users and permissions, invite the service account's address. For Dingus, allow releases to testing tracks and to
    production, and managing the store presence. Save the JSON as `PLAY_SERVICE_ACCOUNT_JSON`.
 5. Fill in **App content**:
-   - Privacy policy: `https://doyled-it.github.io/dingus/privacy.html`
+   - Privacy policy: `https://dingus.doyled-it.com/store-privacy.html`
    - Ads: none. App access: everything is available without an account.
    - Data safety: no data collected, none shared.
    - Content rating: answer the questions (nothing applies). Target audience: 13 and up.
 6. Until the app has been published once, uploads arrive as drafts. Open the draft in Play Console and send it out.
 7. A personal account made after November 13, 2023 must first run a closed test with 12 people for 14 days in a row, then apply for
    production. Set `PLAY_TRACK` to `alpha` for that, then to `production`.
-8. In Play Console, also register `app.dingus`, the full edition, under Android developer verification. It is signed with the
-   `dingus` key. From 2027 certified Android phones make unregistered apps harder to install.
+8. In Play Console, also register `app.dingus`, the full edition, on the Android developer verification page. From 2027 certified
+   Android phones make unregistered apps harder to install. If it asks for proof, choose the certificate that starts with `43:C5:42:70`,
+   save the snippet it shows as the secret `ADI_REGISTRATION`, run the **Proof for Google** workflow, and upload the APK it makes.
 
 ## App Store, once
 
@@ -63,7 +75,7 @@ Losing the keystore means that nobody can update the full edition without removi
 
 ## F-Droid
 
-**Our own repository** needs only the Pages setting above. People add `https://doyled-it.github.io/dingus/` once and get every release.
+**Our own repository** needs only the website above. People add it once from `dingus.doyled-it.com` and get every release.
 
 **The main catalogue** asks for six months of public development, or signs that people use the app. When that is true, copy
 `docs/fdroid/fdroiddata.yml` into a fork of [fdroiddata](https://gitlab.com/fdroid/fdroiddata) as `metadata/app.dingus.yml` and open a
@@ -73,4 +85,4 @@ GitHub version must remove it before installing that one.
 ## Changing the listings
 
 Google Play: `fastlane/play`. App Store: `fastlane/appstore` and `fastlane/screenshots`. F-Droid: `fastlane/metadata/android`.
-The next release sends them.
+The next release sends them. The App Store listing has no marketing address on purpose: the website is about the YouTube edition.

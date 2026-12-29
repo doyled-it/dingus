@@ -46,6 +46,7 @@ export class Wave {
     new ResizeObserver(again).observe(canvas); new ResizeObserver(again).observe(overview);
     for (const t of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) canvas.addEventListener(t, (e) => this[t](e));
     canvas.addEventListener('wheel', (e) => {
+      if (on.pageScrolls && !e.ctrlKey && Math.abs(e.deltaY) >= Math.abs(e.deltaX)) return; // on the website, a wheel moves the page
       e.preventDefault();
       if (e.ctrlKey || Math.abs(e.deltaY) > Math.abs(e.deltaX)) this.zoom(Math.exp(e.deltaY * 0.002), this.time(e.offsetX));
       else this.scroll(e.deltaX * this.spp);

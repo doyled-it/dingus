@@ -1,14 +1,90 @@
+/* The app's own look (web/ui/style.css), spread over a page. One light from above, and always pink. */
 @font-face{font-family:Bagel;src:url(bagel.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Gabarito;src:url(gabarito.woff2) format("woff2");font-weight:400 900;font-display:swap}
-:root{color-scheme:light;--ground:#ffb3d6;--ink:#3b0a28;--blue:#2b3fe0;--pale:#ffd9ea}
-*{box-sizing:border-box;margin:0}
-body{background:var(--ground);color:var(--ink);font:500 19px/1.5 Gabarito,system-ui,sans-serif;padding:32px 24px 64px}
-main{max-width:620px;margin:auto;display:grid;gap:20px}
-h1{font:400 clamp(52px,14vw,84px)/1 Bagel,system-ui,sans-serif;letter-spacing:-.02em;color:var(--blue);text-wrap:balance}
-h2{font:400 28px/1.15 Bagel,system-ui,sans-serif;color:var(--blue);margin-top:24px}
-a{color:var(--blue);font-weight:700;text-underline-offset:3px} :focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:6px}
-.bell{width:min(56%,240px);transform:rotate(-7deg);overflow:visible;margin-left:-6px}
-.go{display:block;text-align:center;text-decoration:none;font:400 25px/1.1 Bagel,system-ui,sans-serif;color:#fff6fa;background:linear-gradient(#4357f0,#2638cf);box-shadow:inset 0 2px 0 rgb(255 255 255/.35),0 5px 0 #17248c,0 9px 16px -5px rgb(122 16 76/.38);border-radius:32px;padding:20px 24px;margin:4px 0 8px}
-.go:active{transform:translateY(3px)}
-ul,ol{padding-left:24px;display:grid;gap:8px}
-code{display:block;font:500 15px/1.5 ui-monospace,monospace;background:var(--pale);box-shadow:inset 0 3px 5px rgb(122 16 76/.3);border-radius:20px;padding:14px 18px;overflow-wrap:anywhere;user-select:all}
+:root{
+  color-scheme:light;
+  --ground:#ffb3d6;--ink:#3b0a28;--sheet:#fff6fa;--pale:#ffd9ea;--blue:#2b3fe0;--on-blue:#fff6fa;--rest:#a02460;--well:#f3a0c8;
+  --plate:#3b0a28;--on-plate:#fff6fa;--white:#fff6fa;--pupil:#3b0a28;
+  --cast:0 9px 16px -5px rgb(122 16 76/.38);
+  --key:inset 0 2px 0 rgb(255 255 255/.9),0 4px 0 #cf7ba7,var(--cast);
+  --key-blue:inset 0 2px 0 rgb(255 255 255/.35),0 5px 0 #17248c,var(--cast);
+  --key-plum:inset 0 1.5px 0 rgb(255 255 255/.28),0 3px 0 #1d0212,var(--cast);
+  --sunk:inset 0 3px 5px rgb(122 16 76/.3),inset 0 -1px 0 rgb(255 255 255/.25),0 1.5px 0 rgb(255 255 255/.5);
+  --big:Bagel,"Arial Rounded MT Bold",system-ui,sans-serif;--text:Gabarito,system-ui,sans-serif;
+  --side:clamp(20px,5vw,72px);--press:120ms;
+}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--ground);color:var(--ink);font:500 19px/1.5 var(--text);overflow-x:clip}
+h1,h2{font-family:var(--big);font-weight:400;color:var(--blue);letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(50px,8.4vw,112px);line-height:.96}
+h2{font-size:clamp(30px,3.4vw,44px);line-height:1.06}
+p{text-wrap:pretty;max-width:62ch}
+a{color:var(--blue);font-weight:700;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:8px}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;touch-action:manipulation;cursor:pointer}
+svg{pointer-events:none} [hidden]{display:none!important}
+.skip{position:absolute;left:var(--side);top:-60px;background:var(--sheet);padding:12px 18px;border-radius:0 0 16px 16px;z-index:3} .skip:focus{top:0}
+body>header,footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 28px;padding:14px var(--side);max-width:1360px;margin:auto}
+body>header a,footer a{padding:10px 0} .name{font:400 28px/1 var(--big);text-decoration:none}
+
+/* what it is, with the bell standing on the track */
+.hero{display:grid;gap:36px;padding:20px var(--side) 0;max-width:1360px;margin:auto}
+.say{display:grid;gap:22px;justify-items:start}
+.lead{font-size:clamp(20px,1.7vw,24px);line-height:1.42;max-width:32em}
+.go{display:block;text-align:center;text-decoration:none;font:400 26px/1.1 var(--big);color:var(--on-blue);background:linear-gradient(#4357f0,#2638cf);box-shadow:var(--key-blue);border-radius:34px;padding:21px 34px;transition:transform var(--press)}
+.go:active{transform:translateY(3px)} .go:focus-visible{border-radius:34px}
+.fine{font-size:17px;margin-top:-6px}
+#bell{position:relative;z-index:1;width:min(84%,400px);justify-self:center;margin-bottom:-20px;border-radius:120px 120px 24px 24px}
+#bell svg{display:block;width:100%;height:auto;overflow:visible}
+.shine{fill:none;stroke:#fff;stroke-opacity:.5;stroke-linecap:round} .pupil{fill:var(--pupil)}
+#label{fill:var(--on-blue)} #label text{font:400 25px var(--big)} #label .s,.on #label .p{display:none} .on #label .s{display:block}
+.knob{transition:transform var(--press)} #bell:active .knob{transform:translateY(9px)}
+@keyframes ding{0%{transform:rotate(0)}20%{transform:rotate(-3.5deg)}45%{transform:rotate(3deg)}70%{transform:rotate(-1.8deg)}100%{transform:rotate(0)}}
+.ding svg{animation:ding 420ms linear;transform-origin:50% 100%}
+
+/* the track runs from one side of the page to the other */
+.track{position:relative;height:clamp(250px,36vh,350px);background:linear-gradient(var(--well),var(--well)) 0 20px/100% calc(100% - 66px) no-repeat}
+#wave{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y} .track noscript p{position:absolute;inset:auto 0 45%;margin:auto;text-align:center}
+.deck{display:grid;gap:20px;padding:14px var(--side) 0;max-width:1360px;margin:auto}
+.controls{display:flex;flex-wrap:wrap;gap:16px 20px}
+.kinds{border:0;padding:4px;display:grid;grid-template-columns:1fr 1fr;flex:1 1 300px;max-width:400px;background:var(--well);box-shadow:var(--sunk);border-radius:30px}
+.kinds legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.kinds label{position:relative;display:grid;cursor:pointer} .kinds input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.kinds span{display:grid;place-items:center;min-height:50px;padding:0 14px;font-weight:700;border-radius:26px}
+.kinds input:checked+span{background:linear-gradient(#5c1a42,#3b0a28);box-shadow:var(--key-plum);color:var(--on-plate)} .kinds input:focus-visible+span{outline:3px solid var(--ink);outline-offset:3px}
+.time{display:flex;align-items:center;gap:4px;flex:1 1 250px;max-width:400px;background:var(--pale);box-shadow:var(--sunk);border-radius:30px;padding:5px 6px 5px 20px;font-weight:700}
+.time span{flex:1} .time output{font:400 22px/1 var(--big);min-width:3.6em;text-align:center}
+.time button{width:44px;height:44px;margin:2px;display:grid;place-items:center;border-radius:50%;color:var(--blue);background:linear-gradient(#fffbfd,#ffe9f3);box-shadow:inset 0 2px 0 rgb(255 255 255/.9),0 3px 0 #cf7ba7;transition:transform var(--press)} .time button:active{transform:translateY(2px)}
+.time svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
+
+/* the three steps, as the phone shows them */
+.steps{display:grid;gap:64px;padding:104px var(--side) 0;max-width:1360px;margin:auto}
+.steps h2{font-size:clamp(30px,2.7vw,38px)} .steps p{margin:12px 0 26px;max-width:30em}
+.phone{max-width:340px;aspect-ratio:9/12.9;overflow:hidden;border-radius:44px;border:9px solid var(--plate);background:var(--ground);box-shadow:inset 0 2px 0 #fff5,0 6px 0 #1d0212,0 26px 34px -12px rgb(122 16 76/.5)}
+.phone img{display:block;width:100%;height:auto}
+.steps>div:first-child img{margin-top:-9%} /* so the last button is not cut in half */
+
+.quiet{margin-top:112px;background:var(--plate);color:var(--on-plate)} .quiet>div{padding:84px var(--side);max-width:1360px;margin:auto;display:grid;gap:30px}
+.quiet h2{color:var(--ground);font-size:clamp(38px,5.6vw,76px);line-height:1} .quiet a{color:var(--ground)} .quiet :focus-visible{outline-color:var(--ground)}
+.two{display:grid;gap:20px}
+
+.get{padding:84px var(--side) 56px;max-width:1360px;margin:auto;display:grid;gap:26px} .get h2:not(:first-child){margin-top:44px}
+dl{display:grid;gap:30px} dl>div{display:grid;gap:4px} dt{font:400 24px/1.2 var(--big)} dd{margin:0;display:grid;gap:12px}
+ul{padding-left:22px;display:grid;gap:10px} li{max-width:62ch} li::marker{color:var(--blue)}
+code{display:block;font:500 15px/1.5 ui-monospace,monospace;background:var(--pale);box-shadow:var(--sunk);border-radius:22px;padding:14px 20px;overflow-wrap:anywhere;user-select:all;max-width:640px}
+footer{justify-content:start;padding-block:0 48px}
+.get .go{justify-self:start;margin-bottom:6px}
+
+@media (min-width:860px){
+  .hero{grid-template-columns:1.1fr .9fr;gap:24px;padding-top:28px} .say{gap:26px;padding-bottom:64px} #bell{align-self:end;width:min(108%,580px);justify-self:end}
+  .deck{grid-template-columns:1fr auto;align-items:center} .controls{flex-wrap:nowrap} .kinds{flex-basis:300px} .time{flex-basis:auto}
+  .steps{grid-template-columns:repeat(3,1fr);gap:clamp(24px,4vw,64px)} .steps>div{display:grid;grid-template-rows:subgrid;grid-row:span 3;row-gap:0} .steps p{margin:12px 0 30px}
+  .steps>div:nth-child(2) .phone{margin-top:52px} .steps>div:nth-child(3) .phone{margin-top:104px}
+  .two{grid-template-columns:1fr 1fr;gap:56px}
+  dl>div{grid-template-columns:300px 1fr;gap:32px;align-items:baseline}
+}
+@media (min-width:860px) and (max-width:1180px){.deck{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.ding svg{animation:none} .knob,.go,.time button{transition:none}}
+
+/* privacy and the missing page */
+.plain{max-width:760px;margin:auto;padding:16px var(--side) 64px;display:grid;gap:20px} .plain h1{font-size:clamp(46px,8vw,76px)} .plain h2{font-size:28px;margin-top:22px}

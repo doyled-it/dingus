@@ -3,29 +3,102 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dingus, a ringtone maker</title>
-<meta name="description" content="Turn a song into a ringtone or notification sound. Free, open source, no ads.">
-<link rel="icon" href="icon.png"><link rel="stylesheet" href="site.css">
+<title>Dingus, a free ringtone maker</title>
+<meta name="description" content="Turn a song into a ringtone or a notification sound, for everyone who calls or just one person. Free and open source, with no ads.">
+<meta name="theme-color" content="#ffb3d6">
+<link rel="canonical" href="SITE/">
+<meta property="og:title" content="Dingus, a free ringtone maker"><meta property="og:description" content="Turn a song into a ringtone, for everyone who calls or just one person.">
+<meta property="og:type" content="website"><meta property="og:url" content="SITE/"><meta property="og:image" content="SITE/share.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png">
+<link rel="preload" href="bagel.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
 </head>
-<body><main>
-  <!--bell-->
-  <h1>Get <br>a ding.</h1>
-  <p>Dingus turns a song into a ringtone or a notification sound, for everyone who calls or for just one person. It is free and open source, with no ads and no account.</p>
-  <a class="go" href="https://github.com/doyled-it/dingus/releases/latest">Download for Android</a>
+<body>
+<!--defs-->
+<a class="skip" href="#main">Skip to the page</a>
+<header><a class="name" href="./">Dingus</a><a href="https://github.com/doyled-it/dingus">Source code</a></header>
 
-  <h2>Updates by themselves on Android</h2>
-  <ol>
-    <li>Install <a href="https://f-droid.org">F-Droid</a>.</li>
-    <li>On your phone, open <a href="REPO_LINK">the Dingus repository</a>. F-Droid asks to add it.</li>
-    <li>Search for Dingus and install it.</li>
-  </ol>
-  <p>If the link does nothing, add this address in F-Droid under Settings, Repositories:</p>
-  <code>REPO_LINK</code>
+<main id="main">
+  <section class="hero" aria-label="What it is">
+    <div class="say">
+      <h1>Turn a song into a ringtone.</h1>
+      <p class="lead">Dingus is a free Android app. Paste a YouTube link or open a file, pick the good bit, and save it. Give it to everyone who calls, or just one person.</p>
+      <!--if released-->
+      <a class="go" href="APK_URL">Download for Android</a>
+      <p class="fine">Version VERSION, APK_SIZE. Android 10 or later.</p>
+      <!--/if-->
+      <!--if unreleased-->
+      <a class="go" href="https://github.com/doyled-it/dingus/releases">See releases on GitHub</a>
+      <p class="fine">The first public version is not out yet.</p>
+      <!--/if-->
+    </div>
+    <button type="button" id="bell" aria-label="Play this ringtone, 8.0 seconds">
+      <svg viewBox="0 0 300 150" aria-hidden="true"><g class="knob"><rect fill="url(#g-stem)" x="138" y="8" width="24" height="34"/><rect fill="url(#g-plate)" x="116" y="0" width="68" height="20" rx="10"/></g><path fill="url(#g-dome)" d="M18 128a132 102 0 0 1 264 0z"/><path class="shine" stroke-width="9" d="M44 100q9-30 36-48"/><rect fill="url(#g-plate)" x="0" y="124" width="300" height="26" rx="13"/><circle fill="url(#g-eye)" cx="126" cy="60" r="19"/><circle fill="url(#g-eye)" cx="170" cy="56" r="14"/><circle class="pupil" id="eyeA" cx="126" cy="60" r="8.5" transform="translate(6 6)"/><circle class="pupil" id="eyeB" cx="170" cy="56" r="6.5" transform="translate(-3 -5)"/><g id="label" transform="translate(69 112)"><path class="p" d="M0 -20v18a1.500 1.500 0 0 0 2.200 1.300l15-9a1.500 1.500 0 0 0 0-2.600l-15-9a1.500 1.500 0 0 0-2.200 1.300z"/><rect class="s" x="0" y="-20" width="17" height="19" rx="3"/><text id="word" x="25" y="0">Ding 8.0 s</text></g></svg>
+    </button>
+  </section>
 
-  <h2>More</h2>
-  <ul>
-    <li><a href="https://github.com/doyled-it/dingus">Source code</a></li>
-    <li><a href="https://github.com/doyled-it/dingus/issues">Report a problem</a></li>
-    <li><a href="privacy.html">Privacy</a></li>
-  </ul>
-</main></body></html>
+  <section class="try" aria-label="Try it">
+    <div class="track"><canvas id="wave" role="img" aria-label="Waveform of a short tune. The start and end buttons below do the same jobs as the handles."></canvas><noscript><p>The song you can cut here needs JavaScript.</p></noscript></div>
+    <div class="deck">
+      <p><strong>This is the real editor.</strong> Drag the two round handles, then tap the bell.</p>
+      <div class="controls">
+        <fieldset class="kinds"><legend>Make it a</legend><label><input type="radio" name="kind" value="ringtone" checked><span>Ringtone</span></label><label><input type="radio" name="kind" value="notification"><span>Notification</span></label></fieldset>
+        <div class="time" role="group" aria-label="Start"><span>Start</span><button type="button" data-nudge="a,-1" aria-label="Start earlier"><svg><use href="#i-minus"/></svg></button><output id="start">0:12.0</output><button type="button" data-nudge="a,1" aria-label="Start later"><svg><use href="#i-plus"/></svg></button></div>
+        <div class="time" role="group" aria-label="End"><span>End</span><button type="button" data-nudge="b,-1" aria-label="End earlier"><svg><use href="#i-minus"/></svg></button><output id="end">0:20.0</output><button type="button" data-nudge="b,1" aria-label="End later"><svg><use href="#i-plus"/></svg></button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="steps" aria-label="How it works">
+    <div><h2>Paste a link or open a file</h2><p>Share a video straight from YouTube, or pick a song, a voice memo or a clip that is already on your phone.</p>
+      <div class="phone"><img src="img/home.webp" width="640" height="1421" loading="lazy" alt="The first screen: a box for a YouTube link, a Get the audio button, and Open a file instead."></div></div>
+    <div><h2>Cut out the good bit</h2><p>Mark the spots you like, add a fade, undo anything. What you hear is exactly what gets saved.</p>
+      <div class="phone"><img src="img/editor.webp" width="640" height="1280" loading="lazy" alt="The editor: a big waveform with two handles, start and end times, and a bell that plays the cut."></div></div>
+    <div><h2>Choose who gets it</h2><p>Every call, every notification, or one contact. It is also an ordinary file, in a Dingus folder you can find.</p>
+      <div class="phone"><img src="img/who.webp" width="640" height="1280" loading="lazy" alt="After saving: two big buttons, Everyone who calls and One person, and ways to copy the file to a drive."></div></div>
+  </section>
+
+  <section class="quiet">
+    <div>
+      <h2>No ads, no account, <br>no tracking</h2>
+      <div class="two">
+        <p>Dingus talks to YouTube when you give it a link, and to nobody else. YouTube's own scripts run in a corner of the app that cannot reach your files or your contacts.</p>
+        <p>The sound is cut and saved on your phone. All of the code is public, so you can check. <a href="https://github.com/doyled-it/dingus">Read the code</a> or the <a href="privacy.html">privacy policy</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="get" id="get">
+    <h2>Ways to get it</h2>
+    <dl>
+      <!--if released-->
+      <div><dt>Android, by hand</dt><dd><a class="go" href="APK_URL">Download for Android</a><p>Open the file on your phone. Android asks once if your browser may install apps.</p></dd></div>
+      <div><dt>Android, with updates</dt><dd><p>In <a href="https://f-droid.org">F-Droid</a>, <a href="FDROID_APP">add the Dingus repository</a>. New versions then arrive by themselves. If that link does nothing, paste this under Settings, Repositories:</p><code>FDROID_WEB</code></dd></div>
+      <!--/if-->
+      <!--if unreleased-->
+      <div><dt>Android</dt><dd><p>The first version is being tested. It will be a download here and in an F-Droid repository.</p></dd></div>
+      <!--/if-->
+      <!--if play-->
+      <div><dt>Google Play</dt><dd><p><a href="PLAY_URL">Dingus on Google Play</a>. Google does not allow apps that download from YouTube, so this one opens files only.</p></dd></div>
+      <!--/if-->
+      <!--if appstore-->
+      <div><dt>iPhone</dt><dd><p><a href="APP_STORE_URL">Dingus on the App Store</a>, for iOS 26 or later. Apple does not allow apps that download from YouTube, so this one opens files only.</p></dd></div>
+      <!--/if-->
+      <!--if noappstore-->
+      <div><dt>iPhone</dt><dd><p>In the works. It is not in the App Store yet.</p></dd></div>
+      <!--/if-->
+    </dl>
+    <h2>Good to know</h2>
+    <ul>
+      <li>YouTube changes often, and a link can stop working until Dingus is updated. Opening a file always works.</li>
+      <li>Videos longer than 15 minutes load 15 minutes at a time.</li>
+      <li>Downloading from YouTube is against its terms of service. Use sounds that you have the right to use.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <a href="https://github.com/doyled-it/dingus/issues">Report a problem</a><a href="privacy.html">Privacy</a><a href="https://doyled-it.com">More by doyled-it</a>
+</footer>
+<script src="demo.js" defer></script>
+</body></html>

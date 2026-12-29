@@ -19,6 +19,7 @@ OUT=build/android-$EDITION; APK=build/$NAME.apk
 [ -d node_modules ] || npm ci
 EDITION=$EDITION node build.mjs
 rm -rf $OUT $APK build/$NAME.aab; mkdir -p $OUT/{gen,classes,assets}; cp -r dist/* $OUT/assets/
+if [ -n "${ADI_REGISTRATION:-}" ]; then printf '%s' "$ADI_REGISTRATION" > $OUT/assets/adi-registration.properties; fi # only for register.yml
 MANIFEST=$OUT/AndroidManifest.xml
 if [ "$EDITION" = store ]; then sed '/<!--youtube-->/,/<!--\/youtube-->/d' android/AndroidManifest.xml > $MANIFEST; else cp android/AndroidManifest.xml $MANIFEST; fi
 

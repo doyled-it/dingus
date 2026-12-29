@@ -32,7 +32,7 @@ const repo = process.env.GITHUB_REPOSITORY || 'doyled-it/dingus', known = ['feat
 put('build/notes.md', [
   of('feat').length && `## New\n\n${list(of('feat'))}`, of('fix', 'perf').length && `## Fixed\n\n${list(of('fix', 'perf'))}`,
   log.some((c) => !known.includes(c.type)) && `## Behind the scenes\n\n${list(log.filter((c) => !known.includes(c.type)))}`,
-  `## Which file\n\n- **Android:** \`Dingus-${version}.apk\`. Or add the [F-Droid repository](https://doyled-it.github.io/dingus/) and get updates by themselves.\n- **iPhone:** \`Dingus-${version}-unsigned.ipa\`, which needs a sideloading app that signs it for you.`,
+  `## Which file\n\n- **Android:** \`Dingus-${version}.apk\`. Or add the [F-Droid repository](https://dingus.doyled-it.com) and get updates by themselves.\n- **iPhone:** \`Dingus-${version}-unsigned.ipa\`, which needs a sideloading app that signs it for you.`,
   last && `[Every change since ${last}](https://github.com/${repo}/compare/${last}...v${version})`
 ].filter(Boolean).join('\n\n') + '\n');
 const short = (l, max) => { let s = ''; for (const c of l) { const line = `- ${c.text}\n`; if (s.length + line.length > max) break; s += line; } return s || '- Small fixes\n'; };

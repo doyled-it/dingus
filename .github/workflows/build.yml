@@ -31,6 +31,7 @@ jobs:
       - run: npm ci
       - run: test/make-audio.sh
       - run: npm test
+      - run: node site/build.mjs build/site && node test/site.mjs build/site
 
   android:
     runs-on: ubuntu-24.04

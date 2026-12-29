@@ -6,7 +6,9 @@
     "test:store": "EDITION=store node build.mjs && node test/store.mjs",
     "build": "node build.mjs",
     "android": "android/build.sh",
-    "android:store": "android/build.sh store"
+    "android:store": "android/build.sh store",
+    "site": "node site/build.mjs build/site",
+    "test:site": "node site/build.mjs build/site && node test/site.mjs build/site"
   },
   "license": "AGPL-3.0-only",
   "dependencies": {

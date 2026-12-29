@@ -3,8 +3,7 @@
 Paste a YouTube link or open a file, trim it on a waveform, save it as a ringtone or notification sound.
 Android and iPhone share the same editor and YouTube code; each phone has a thin native shell. Free software, AGPL-3.0.
 
-Get it from the [releases page](https://github.com/doyled-it/dingus/releases), or add the
-[F-Droid repository](https://doyled-it.github.io/dingus/) to get updates by themselves.
+Get it from [dingus.doyled-it.com](https://dingus.doyled-it.com).
 
 ## Two editions
 
@@ -92,5 +91,9 @@ Downloading from YouTube is against its terms of service. Use sounds that you ha
 They need ffmpeg and Chrome at `/usr/bin/google-chrome`. `test/engine.mjs` runs against a simulated YouTube, so it checks the app's side only.
 `test/phone.sh` cuts and saves a real sound on a connected Android phone or emulator. `test/simulator.sh` opens the app in the iPhone simulator.
 The Build workflow runs all of them on every push.
+
+`site/` is the website; its demo runs the app's own `wave.js` and `audio.js`. To look at it:
+
+    node site/build.mjs build/site && npx serve build/site
 
 `node scripts/icons.mjs` and `SHOTS=1 node test/store.mjs` redraw the icons and the pictures in `fastlane/`.

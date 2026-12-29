@@ -1,0 +1,33 @@
+name: Proof for Google
+
+# Google asks for one APK, signed with the app's own key and holding a snippet from Play Console, to register app.dingus to its owner.
+# Save the snippet as the secret ADI_REGISTRATION, run this, and upload the APK it makes to Play Console. docs/releasing.md has the steps.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version-file: .nvmrc }
+      - run: sudo apt-get update -q && sudo apt-get install -qy aapt apksigner zipalign dalvik-exchange libandroid-23-java
+      - run: npm ci
+      - name: Build and sign
+        env:
+          B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KEY_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ADI_REGISTRATION: ${{ secrets.ADI_REGISTRATION }}
+        run: |
+          [ -n "$B64" ] && [ -n "$KEY_PASS" ] && [ -n "$ADI_REGISTRATION" ] || { echo '::error::Add the secrets ANDROID_KEYSTORE_B64, ANDROID_KEYSTORE_PASSWORD and ADI_REGISTRATION first.'; exit 1; }
+          export KEYSTORE=$RUNNER_TEMP/release.jks; trap 'rm -f "$KEYSTORE"' EXIT
+          base64 -d <<< "$B64" > "$KEYSTORE"
+          android/build.sh && mv build/Dingus.apk build/Dingus-proof-for-Google.apk
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: proof-for-google, path: build/Dingus-proof-for-Google.apk, retention-days: 1 }
