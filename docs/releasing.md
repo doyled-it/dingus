@@ -42,7 +42,9 @@ The F-Droid repository is part of the site, at `/fdroid/repo`. The Release workf
 `fdroid-repo.tar.gz`, and writes the version and checksum to `site/release.json` on `main`. That push makes Cloudflare rebuild, fetch
 the file and check it. Phones remember the address and the `fdroid` key, so neither may ever change.
 
-When a store page is public, put its address in `site/stores.json` and the website links to it.
+`site/stores.json` holds what the store pages need: `developer`, the exact developer name in Play Console, and `contact`, a public email
+address. Releases skip the stores until `contact` is filled in. When a store page is public, put its address there too and the website
+links to it.
 
 Losing the keystore means that nobody can update the full edition without removing it first. Keep a copy outside GitHub.
 
@@ -89,4 +91,5 @@ GitHub version must remove it before installing that one.
 ## Changing the listings
 
 Google Play: `fastlane/play`. App Store: `fastlane/appstore` and `fastlane/screenshots`. F-Droid: `fastlane/metadata/android`.
-The next release sends them. The App Store listing has no marketing address on purpose: the website is about the YouTube edition.
+The next release sends them. Keep them about the store app: no links
+to the main website or to GitHub, and leave the website field in Play Console empty.

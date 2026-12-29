@@ -473,6 +473,7 @@ $('url').oninput = () => hint();
 $('paste').onclick = async () => { try { const { text } = await call('paste'); hint(); if (text) $('url').value = findUrl(text) || text.trim(); else { lastUrl = ''; hint('Nothing is copied yet. Copy a link in YouTube first.'); } } catch (e) { hint(e.message); } };
 $('retry').onclick = () => getYoutube(lastUrl);
 }
+if (STORE) $('privacy').onclick = async () => { try { await call('privacy'); } catch (e) { hint(e.message); } };
 $('openFile').onclick = () => $('file').click();
 $('file').onchange = () => { const f = $('file').files[0]; $('file').value = ''; if (f) { lastUrl = ''; open(f, f.name, startLoading(f.name, 'Opening')); } };
 $('copyLog').onclick = async () => { try { await call('copyText', { text: failure }); $('copyLog').textContent = 'Copied'; } catch (e) { hint(e.message); } };

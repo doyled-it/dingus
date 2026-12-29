@@ -16,7 +16,7 @@ for (const [platform, w, h, scale, dir] of [['android', 432, 864, 2.5, 'fastlane
   const pg = await (await b.createBrowserContext()).newPage(), errs = [], calls = [];
   pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
   const root = platform === 'ios' ? 'On My iPhone/Dingus/' : '', at = (kind) => root + (kind === 'ringtone' ? 'Ringtones' : 'Notifications') + (root ? '' : '/Dingus');
-  const tones = [['Kettle, but epic', 'notification'], ['Mom is calling', 'ringtone'], ['Two notes and a clap', 'notification']].map(([name, kind], i) => ({ uri: `x/${i}`, name, kind, folder: at(kind), current: platform === 'android' && !i }));
+  const tones = [['Kettle, but epic', 'notification'], ['Mom is calling', 'ringtone'], ['Two notes and a clap', 'notification']].map(([name, kind], i) => ({ uri: `x/${i}`, name, kind, folder: at(kind), current: platform === 'android' && !i })).slice(0, platform === 'android' ? 2 : 3); // what fits on the picture
   await pg.exposeFunction('__nat', (m, a) => {
     calls.push(m); a = JSON.parse(a);
     if (m === 'info') return { platform, maxSeconds: platform === 'ios' ? 29.5 : 180 };
@@ -44,7 +44,7 @@ for (const [platform, w, h, scale, dir] of [['android', 432, 864, 2.5, 'fastlane
   await pg.click('#save'); await pg.waitForFunction(() => document.body.dataset.screen === 'who', { timeout: 60000 });
   await shot('who'); assert.equal(await pg.$eval('#whoName', (e) => e.textContent), 'Night shift melody is saved.');
   await pg.click('#done'); await wait(200); await pg.click('#toneList .open'); await wait(150); assert.doesNotMatch(await pg.$eval('#extras', (e) => e.innerText), /Watch/);
-  await pg.click('#whoBack'); await wait(100);
+  await pg.click('#whoBack'); await wait(100); await pg.click('#privacy'); await wait(60); assert.ok(calls.includes('privacy'), 'the privacy policy opens');
 
   // opened from another app, then given up on
   await pg.evaluate(() => { const f = window.fetch; window.fetch = (u, o) => String(u).includes('/media/shared') ? new Promise(() => {}) : f(u, o); dingusBridge.event('shared-file', { name: 'memo.m4a' }); window.fetch = f; });

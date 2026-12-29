@@ -30,7 +30,10 @@ let html = (await readFile('site/index.html', 'utf8')).replace('<!--defs-->', de
   .replace(/\b(SITE|APK_URL|VERSION|APK_SIZE|FDROID_APP|FDROID_WEB|PLAY_URL|APP_STORE_URL)\b/g, (w) => { if (!words[w]) throw new Error(`${w} is not set`); return words[w].replaceAll('&', '&amp;'); });
 await writeFile(`${out}/index.html`, html);
 await build({ entryPoints: ['site/demo.js'], bundle: true, minify: true, format: 'iife', target: ['chrome100', 'safari16.4', 'firefox110'], outfile: `${out}/demo.js`, logLevel: 'warning' });
-for (const f of ['privacy.html', 'store-privacy.html', '404.html', 'site.css']) await cp(`site/${f}`, `${out}/${f}`);
+for (const f of ['privacy.html', '404.html', 'site.css']) await cp(`site/${f}`, `${out}/${f}`);
+// The two pages that the store listings link to. They are about the store app and lead nowhere else.
+const contact = stores.contact ? `<a href="mailto:${stores.contact}">${stores.contact}</a>` : 'the contact address on the app\u2019s store page';
+for (const f of ['store-privacy.html', 'store-support.html']) await writeFile(`${out}/${f}`, (await readFile(`site/${f}`, 'utf8')).replaceAll('DEVELOPER', stores.developer).replaceAll('CONTACT', contact));
 await cp('site/img', `${out}/img`, { recursive: true });
 await cp('fastlane/play/en-US/images/icon.png', `${out}/icon.png`); await cp('fastlane/play/en-US/images/featureGraphic.png', `${out}/share.png`);
 await cp('node_modules/@fontsource/bagel-fat-one/files/bagel-fat-one-latin-400-normal.woff2', `${out}/bagel.woff2`);

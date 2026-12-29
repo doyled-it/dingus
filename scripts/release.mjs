@@ -26,7 +26,7 @@ edit('package-lock.json', [/"version": "[^"]+"/, `"version": "${version}"`], [/(
 edit(manifest, [/versionCode="\d+"/, `versionCode="${code}"`], [/versionName="[^"]+"/, `versionName="${version}"`]);
 edit('ios/Dingus.xcodeproj/project.pbxproj', [/CURRENT_PROJECT_VERSION = [^;]+;/g, `CURRENT_PROJECT_VERSION = ${code};`], [/MARKETING_VERSION = [^;]+;/g, `MARKETING_VERSION = ${version};`]);
 
-// GitHub gets everything. The app stores get what changes for someone using the app, and nothing about YouTube, which their edition does not have.
+// GitHub gets everything. The app stores get what changes for someone using their edition.
 const of = (...t) => log.filter((c) => t.includes(c.type)), list = (l) => l.map((c) => `- ${c.text} (${c.sha})`).join('\n');
 const repo = process.env.GITHUB_REPOSITORY || 'doyled-it/dingus', known = ['feat', 'fix', 'perf'];
 put('build/notes.md', [
@@ -36,8 +36,8 @@ put('build/notes.md', [
   last && `[Every change since ${last}](https://github.com/${repo}/compare/${last}...v${version})`
 ].filter(Boolean).join('\n\n') + '\n');
 const short = (l, max) => { let s = ''; for (const c of l) { const line = `- ${c.text}\n`; if (s.length + line.length > max) break; s += line; } return s || '- Small fixes\n'; };
-const people = [...of('feat'), ...of('fix', 'perf')], stores = people.filter((c) => c.scope !== 'youtube' && !/youtube/i.test(c.text));
-put(`fastlane/metadata/android/en-US/changelogs/${code}.txt`, short(people, 480));
+const people = [...of('feat'), ...of('fix', 'perf')].filter((c) => c.scope !== 'site'), stores = people.filter((c) => c.scope !== 'youtube' && !/youtube|f-?droid|github|website/i.test(c.text));
+put(`fastlane/metadata/android/en-US/changelogs/${code}.txt`, short(people.filter((c) => c.scope !== 'store'), 480));
 put('fastlane/play/en-US/changelogs/default.txt', short(stores, 480));
 put('fastlane/appstore/en-US/release_notes.txt', short(stores, 3500));
 

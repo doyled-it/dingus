@@ -26,11 +26,13 @@ jobs:
     name: what is set up
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    permissions: {}
+    permissions: { contents: read }
     outputs:
       play: ${{ steps.look.outputs.play }}
       apple: ${{ steps.look.outputs.apple }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
       - id: look
         env:
           REF: ${{ github.ref }}
@@ -40,6 +42,9 @@ jobs:
         run: |
           [ "$REF" = refs/heads/main ] || { echo '::error::Run releases from main.'; exit 1; }
           [ "$KEYS" = true ] || { echo '::error title=Signing key missing::Add the secrets ANDROID_KEYSTORE_B64 and ANDROID_KEYSTORE_PASSWORD. Without them the update could not install over the current app.'; exit 1; }
+          if [ "$PLAY$APPLE" != falsefalse ] && [ -z "$(jq -r .contact site/stores.json)" ]; then
+            echo '::warning title=Stores skipped::Fill in contact in site/stores.json first. The stores ask for a way to reach you on the support and privacy pages.'; PLAY=false; APPLE=false
+          fi
           printf 'play=%s\napple=%s\n' "$PLAY" "$APPLE" >> "$GITHUB_OUTPUT"
           [ "$PLAY" = true ] || echo '::notice title=Google Play skipped::PLAY_SERVICE_ACCOUNT_JSON is not set.'
           [ "$APPLE" = true ] || echo '::notice title=App Store skipped::ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8 are not all set.'

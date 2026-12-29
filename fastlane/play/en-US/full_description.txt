@@ -19,7 +19,7 @@ SAVING
 PRIVATE
 • No ads, no account, no tracking
 • The app has no internet permission, so nothing can leave your phone
-• Free and open source
+• Free, with nothing to buy
 
 Dingus asks for Contacts only when you give one person their own ringtone, and for permission to change system settings only when you set a sound for the whole phone.
 

@@ -56,5 +56,9 @@ for id in app.dingus com.doyledit.dingus; do
   done
   adb shell pidof $id >/dev/null || { echo 'Back closed the app instead of setting it aside'; exit 1; }
   if adb logcat -d | grep -A5 'FATAL EXCEPTION' | grep -q "Process: $id"; then echo 'It crashed'; exit 1; fi
+  if [ $id = com.doyledit.dingus ]; then # its privacy policy opens in the browser
+    adb logcat -c; adb shell am start -W -n $id/app.dingus.MainActivity >/dev/null; see 'Privacy policy'; tap 'Privacy policy'; sleep 4
+    adb logcat -d | grep -q 'START.*dat=https://dingus.doyled-it.com' || { echo 'The privacy policy did not open'; exit 1; }
+  fi
   echo "$id works"
 done

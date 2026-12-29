@@ -137,6 +137,8 @@ final class MainController: UIViewController, WKScriptMessageHandler, WKURLSchem
             reply(id)
         case "youtube": youtube("void dingusEngine.fetch(\(json(a["url"] as? String ?? "")),\((a["job"] as? NSNumber)?.intValue ?? 0))"); reply(id)
         case "youtubeCancel": queuedStart = nil; if engineReady { js(engine, "dingusEngine.cancel()") }; reply(id)
+        #else
+        case "privacy": UIApplication.shared.open(URL(string: "https://dingus.doyled-it.com/store-privacy")!); reply(id)
         #endif
         default: throw AppError("iPhone does not allow apps to do that.")
         }

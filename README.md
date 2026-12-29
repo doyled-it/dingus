@@ -14,9 +14,10 @@ Get it from [dingus.doyled-it.com](https://dingus.doyled-it.com).
 | Internet permission on Android | Yes, for YouTube | None |
 | App ID | `app.dingus` | `com.doyledit.dingus` |
 
-Both stores forbid apps that download from YouTube, so the store edition is built with that code left out, not hidden.
+The stores do not allow apps that download from YouTube, so the store edition is an app for files only. That code is not in it.
 `EDITION=store` in `build.mjs`, `android/store` in place of `android/youtube`, and the `YOUTUBE` flag in Swift do that.
-`scripts/check-store.sh` fails the build if any trace is left. Put nothing about YouTube in `fastlane/play` or `fastlane/appstore`.
+The app, its listings, and the two pages they link to (`site/store-*.html`) are about that app and neither mention nor link to the full one,
+because Google Play holds an app responsible for the downloads it links to. `scripts/check-store.sh` and `test/site.mjs` check this.
 
 [docs/releasing.md](docs/releasing.md) covers releases and setting up the stores.
 
