@@ -2,7 +2,13 @@
 # Runs both editions on an Android phone or emulator: opens them, cuts and saves a sound from a file, and goes back.
 set -euo pipefail
 cd "$(dirname "$0")/.."; OUT=build/phone; mkdir -p $OUT
-trap 'adb exec-out screencap -p > $OUT/last.png || true; adb logcat -d -t 400 "*:W" > $OUT/log.txt || true' EXIT
+finish() {
+  local code=$?
+  adb exec-out screencap -p > $OUT/last.png || true
+  adb logcat -d > $OUT/log.txt || true
+  if [ $code != 0 ]; then echo '== what the phone said'; grep -iE 'dingus|chromium|AndroidRuntime|MediaProvider' $OUT/log.txt | tail -60 || true; fi
+}
+trap finish EXIT
 see() { # waits for words on the screen; leaves the screen's layout in $OUT/screen.xml
   for _ in $(seq 40); do
     adb shell uiautomator dump /sdcard/screen.xml >/dev/null 2>&1 && adb exec-out cat /sdcard/screen.xml > $OUT/screen.xml || true
@@ -17,7 +23,7 @@ tap() { # the middle of the first thing with these words on it
   adb shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2))
 }
 adb shell settings put secure immersive_mode_confirmations confirmed
-adb push "/tmp/t/song.m4a" /sdcard/Music/song.m4a
+adb push "/tmp/t/song.m4a" /sdcard/Download/song.m4a
 adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null
 SONG=$(adb shell content query --uri content://media/external/audio/media --projection _id:_display_name | sed -n 's/.*_id=\([0-9]*\), _display_name=song.m4a.*/\1/p' | head -1)
 [ -n "$SONG" ] || { echo 'The phone did not find the test song'; exit 1; }
