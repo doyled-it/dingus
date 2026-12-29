@@ -6,7 +6,10 @@ finish() {
   local code=$?
   adb exec-out screencap -p > $OUT/last.png || true
   adb logcat -d > $OUT/log.txt || true
-  if [ $code != 0 ]; then echo '== what the phone said'; grep -iE 'dingus|chromium|AndroidRuntime|MediaProvider' $OUT/log.txt | grep -vE 'AccessibilityNodeInfoDumper|artd|dex2oat|nativeloader|PackageManager' | tail -60 || true; fi
+if [ $code != 0 ]; then
+    echo '== what the phone said'
+    grep -E ' [EF] AndroidRuntime|Force finishing|has died|Killing [0-9]+:.*dingus|am_(crash|anr|proc_died|kill)|ANR in|lowmemorykiller|Fatal signal|onRenderProcessGone|(ActivityTaskManager|ActivityManager|chromium|Dingus|WindowManager).*(dingus|START u0|launcher)' $OUT/log.txt | grep -v AccessibilityNodeInfoDumper | tail -80 | cut -c1-260 || true
+  fi
 }
 trap finish EXIT
 see() { # waits for words on the screen; leaves the screen's layout in $OUT/screen.xml
