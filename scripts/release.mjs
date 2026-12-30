@@ -13,7 +13,7 @@ const log = git('log', '--no-merges', '--format=%h%x09%s', ...(last ? [`${last}.
   const [sha, subject] = l.split('\t'), m = subject.match(/^(\w+)(?:\(([^)]*)\))?(!)?: (.+)$/);
   return { sha, type: m?.[1] || 'other', scope: m?.[2] || '', breaking: !!m?.[3], text: (m?.[4] || subject).replace(/^./, (c) => c.toUpperCase()) };
 }).filter((c) => c.type !== 'release' && !(c.type === 'chore' && c.scope === 'release'));
-if (last && !log.length) { console.error(`Nothing has changed since ${last}.`); process.exit(1); }
+if (last && !log.length) console.log(`Nothing has changed since ${last}. Releasing anyway, for a store that was just set up.`);
 
 const old = JSON.parse(readFileSync('package.json')).version.split('.').map(Number), ask = process.argv[2] || 'auto';
 if (!['auto', 'patch', 'minor', 'major'].includes(ask)) throw new Error(`Unknown kind of release: ${ask}`);
